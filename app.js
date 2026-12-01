@@ -72,7 +72,7 @@
       <article class="submission-card" data-id="${escapeHtml(item.id)}">
         <div>
           <div class="card-top"><span class="card-title">${escapeHtml(item.work)}</span><span class="status-badge ${item.checked ? 'checked' : ''}">${item.checked ? '確認済み' : '未確認'}</span></div>
-          <div class="card-meta"><span>提出者 <b>${escapeHtml(item.name)}</b></span><span>言語 <b>${escapeHtml(item.language)}</b></span><span>提出日時 <b>${escapeHtml(formatDate(item.createdAt))}</b></span>${item.contact ? `<span>連絡先 <b>${escapeHtml(item.contact)}</b></span>` : ''}</div>
+          <div class="card-meta">${item.recipient ? `<span>支援対象者 <b>${escapeHtml(item.recipient)}</b></span>` : ''}<span>提出者 <b>${escapeHtml(item.name)}</b></span><span>言語 <b>${escapeHtml(item.language)}</b></span><span>提出日時 <b>${escapeHtml(formatDate(item.createdAt))}</b></span>${item.contact ? `<span>連絡先 <b>${escapeHtml(item.contact)}</b></span>` : ''}</div>
           ${item.note ? `<p class="card-note">${escapeHtml(item.note)}</p>` : ''}
         </div>
         <details class="subtitle-preview"><summary>字幕テキストを表示</summary><pre>${escapeHtml(item.subtitle || '（字幕テキストなし）')}</pre></details>
@@ -142,7 +142,7 @@
       const data = new FormData(form);
       const submission = {
         id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`,
-        work: data.get('work').trim(), name: data.get('name').trim(), language: data.get('language'),
+        work: data.get('work').trim(), name: data.get('name').trim(), recipient: data.get('recipient').trim(), language: data.get('language'),
         contact: data.get('contact').trim(), note: data.get('note').trim(),
         subtitle: data.get('subtitle').trim(), createdAt: new Date().toISOString(), checked: false
       };
