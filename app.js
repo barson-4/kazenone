@@ -1,7 +1,5 @@
 (() => {
-  const STORAGE_KEY = 'subtitle-post-submissions-v1';
-  const AUTH_KEY = 'subtitle-post-reviewer-v1';
-  const AUTH_SESSION_KEY = 'subtitle-post-reviewer-session-v1';
+  const supabase = window.kazenoneSupabase;
   const modeToggle = document.querySelector('#mode-toggle');
   const heroSection = document.querySelector('.hero');
   const reviewSection = document.querySelector('#review');
@@ -10,92 +8,121 @@
   const toast = document.querySelector('#toast');
   let activeFilter = 'all';
   let toastTimer;
-  let authenticated = false;
   let authenticatedReviewer = null;
-  let pendingRegisteredReviewer = null;
+  let cachedItems = [];
 
-  function readSubmissions() {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
-    catch { return []; }
-  }
-  function saveSubmissions(items) { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); }
-  function normalizeReviewer(value) { return String(value || '').trim().toLocaleLowerCase('ja-JP'); }
-  function readReviewerAccounts() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(AUTH_KEY) || '[]');
-      if (Array.isArray(saved)) return saved;
-      if (saved && saved.email && saved.salt && saved.passwordHash) {
-        const migrated = [{ ...saved, handle: saved.handle || saved.email }];
-        localStorage.setItem(AUTH_KEY, JSON.stringify(migrated));
-        return migrated;
-      }
-    } catch { /* Treat damaged local data as an empty account list. */ }
-    return [];
-  }
-  function saveReviewerAccounts(accounts) { localStorage.setItem(AUTH_KEY, JSON.stringify(accounts)); }
-  function base64(bytes) { return btoa(String.fromCharCode(...new Uint8Array(bytes))); }
-  async function hashPassword(password, salt) {
-    const encoder = new TextEncoder();
-    const key = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveBits']);
-    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 310000, hash: 'SHA-256' }, key, 256);
-    return base64(bits);
-  }
-  function setAuthView(view = 'login') {
-    authenticated = false;
-    authenticatedReviewer = null;
-    pendingRegisteredReviewer = null;
-    document.querySelector('#review-dashboard').hidden = true;
-    document.querySelector('#review-auth').hidden = false;
-    document.querySelector('#auth-intro').hidden = false;
-    const registering = view === 'register';
-    document.querySelector('#auth-title').textContent = registering ? '確認者アカウント新規登録' : '確認者ログイン';
-    document.querySelector('#auth-intro').textContent = registering
-      ? '登録したハンドルネームを、投稿者へ確認者名として伝えてください。'
-      : '提出物を確認するには、確認者アカウントでログインしてください。';
-    document.querySelector('#auth-form').hidden = registering;
-    document.querySelector('#auth-register-form').hidden = !registering;
-    document.querySelector('#show-register').parentElement.hidden = registering;
-    document.querySelector('#register-login-switch').hidden = !registering;
-    document.querySelector('#register-success').hidden = true;
-  }
-  function showReviewerInbox(account) {
-    authenticated = true;
-    authenticatedReviewer = account;
-    localStorage.setItem(AUTH_SESSION_KEY, account.email);
-    document.querySelector('#review-auth').hidden = true;
-    document.querySelector('#review-dashboard').hidden = false;
-    document.querySelector('#signed-in-label').textContent = `確認者：${account.handle}（${account.email}）`;
-    document.querySelector('#reviewer-handle-heading').textContent = `（${account.handle}）`;
-    render();
-  }
-  function restoreReviewerSession() {
-    const email = localStorage.getItem(AUTH_SESSION_KEY);
-    if (!email) return false;
-    const account = readReviewerAccounts().find(saved => saved.email === email);
-    if (!account) {
-      localStorage.removeItem(AUTH_SESSION_KEY);
-      return false;
-    }
-    showReviewerInbox(account);
-    return true;
-  }
   function showToast(message) {
     toast.textContent = message;
     toast.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 4000);
   }
-  function formatDate(iso) {
-    return new Intl.DateTimeFormat('ja-JP', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
-  }
+
   function escapeHtml(value) {
-    return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[char]);
   }
-  function render() {
-    const items = authenticated && authenticatedReviewer
-      ? readSubmissions().filter(item => normalizeReviewer(item.reviewer) === normalizeReviewer(authenticatedReviewer.handle))
-      : [];
-    items.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+  function formatDate(iso) {
+    const date = new Date(iso);
+    return Number.isNaN(date.getTime()) ? '日時不明' : new Intl.DateTimeFormat('ja-JP', {
+      year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+    }).format(date);
+  }
+
+  function getSubmissionError(error) {
+    if (error?.code === '42501') return 'データベースの権限設定が未完了です。設定SQLを実行したか確認してください。';
+    return error?.message || '提出物を読み込めませんでした。時間をおいて再度お試しください。';
+  }
+
+  function setAuthView(view = 'login') {
+    authenticatedReviewer = null;
+    document.querySelector('#review-dashboard').hidden = true;
+    document.querySelector('#review-auth').hidden = false;
+    document.querySelector('#auth-intro').hidden = false;
+    document.querySelector('#auth-title').textContent = view === 'register' ? '確認者アカウント新規登録' : '確認者ログイン';
+    document.querySelector('#auth-intro').textContent = view === 'register'
+      ? '登録したハンドルネームを、投稿者へ確認者名として伝えてください。'
+      : '提出物を確認するには、確認者アカウントでログインしてください。';
+    document.querySelector('#auth-form').hidden = view === 'register';
+    document.querySelector('#auth-register-form').hidden = view !== 'register';
+    document.querySelector('#show-register').parentElement.hidden = view === 'register';
+    document.querySelector('#register-login-switch').hidden = view !== 'register';
+    document.querySelector('#register-success').hidden = true;
+  }
+
+  function showRegistrationSuccess(handle, hasSession) {
+    document.querySelector('#auth-form').hidden = true;
+    document.querySelector('#auth-register-form').hidden = true;
+    document.querySelector('#show-register').parentElement.hidden = true;
+    document.querySelector('#register-login-switch').hidden = true;
+    document.querySelector('#auth-title').textContent = hasSession ? '登録完了' : '確認メールを送信しました';
+    document.querySelector('#auth-intro').hidden = true;
+    document.querySelector('#register-success-eyebrow').textContent = hasSession ? 'REGISTRATION COMPLETE' : 'CHECK YOUR EMAIL';
+    document.querySelector('#register-success-title').textContent = hasSession ? 'アカウントを作成しました' : '確認メールを送信しました';
+    document.querySelector('#register-success-description').textContent = hasSession
+      ? '投稿者に次のハンドルネームを伝えてください。投稿時に同じ確認者名が指定された字幕が、あなたの確認画面に表示されます。'
+      : 'Supabase Auth <noreply@mail.app.supabase.io> から確認メールが届きます。メール内のリンクで登録を確認してください。見つからない場合は迷惑メールもご確認ください。投稿者には次のハンドルネームを伝えてください。';
+    document.querySelector('#registered-handle').textContent = handle;
+    document.querySelector('#continue-review').hidden = !hasSession;
+    document.querySelector('#register-return-login').hidden = hasSession;
+    document.querySelector('#register-success').hidden = false;
+  }
+
+  async function fetchReviewerProfile(userId) {
+    const { data, error } = await supabase
+      .from('reviewer_profiles')
+      .select('user_id, handle')
+      .eq('user_id', userId)
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) throw new Error('確認者プロフィールを読み込めません。Supabaseの設定SQLが実行済みか確認してください。');
+    return data;
+  }
+
+  async function showReviewerInbox(profile, user) {
+    authenticatedReviewer = profile;
+    document.querySelector('#review-auth').hidden = true;
+    document.querySelector('#review-dashboard').hidden = false;
+    document.querySelector('#signed-in-label').textContent = `確認者：${profile.handle}（${user.email || ''}）`;
+    document.querySelector('#reviewer-handle-heading').textContent = `（${profile.handle}）`;
+    await render();
+  }
+
+  async function restoreReviewerSession() {
+    const { data, error } = await supabase.auth.getSession();
+    if (error) {
+      showToast(error.message || 'ログイン状態を確認できませんでした。');
+      return false;
+    }
+    if (!data.session?.user) return false;
+    try {
+      const profile = await fetchReviewerProfile(data.session.user.id);
+      await showReviewerInbox(profile, data.session.user);
+      return true;
+    } catch (profileError) {
+      showToast(profileError.message || '確認者情報を読み込めませんでした。');
+      return false;
+    }
+  }
+
+  async function render() {
+    if (!authenticatedReviewer) return;
+    const { data, error } = await supabase
+      .from('submissions')
+      .select('id, reviewer_handle, work, submitter_name, language, contact, note, subtitle, checked, created_at')
+      .order('created_at', { ascending: false });
+    if (error) {
+      showToast(getSubmissionError(error));
+      cachedItems = [];
+      return renderItems([]);
+    }
+    cachedItems = data || [];
+    renderItems(cachedItems);
+  }
+
+  function renderItems(items) {
     const checkedCount = items.filter(item => item.checked).length;
     document.querySelector('#inbox-count').textContent = `${items.length} 件`;
     document.querySelector('#count-all').textContent = items.length;
@@ -106,7 +133,7 @@
       <article class="submission-card" data-id="${escapeHtml(item.id)}">
         <div>
           <div class="card-top"><span class="card-title">${escapeHtml(item.work)}</span><span class="status-badge ${item.checked ? 'checked' : ''}">${item.checked ? '確認済み' : '未確認'}</span></div>
-          <div class="card-meta"><span>確認者 <b>${escapeHtml(item.reviewer || '未指定')}</b></span><span>提出者 <b>${escapeHtml(item.name)}</b></span><span>言語 <b>${escapeHtml(item.language)}</b></span><span>提出日時 <b>${escapeHtml(formatDate(item.createdAt))}</b></span>${item.contact ? `<span>連絡先 <b>${escapeHtml(item.contact)}</b></span>` : ''}</div>
+          <div class="card-meta"><span>確認者 <b>${escapeHtml(item.reviewer_handle)}</b></span><span>提出者 <b>${escapeHtml(item.submitter_name)}</b></span><span>言語 <b>${escapeHtml(item.language)}</b></span><span>提出日時 <b>${escapeHtml(formatDate(item.created_at))}</b></span>${item.contact ? `<span>連絡先 <b>${escapeHtml(item.contact)}</b></span>` : ''}</div>
           ${item.note ? `<p class="card-note">${escapeHtml(item.note)}</p>` : ''}
         </div>
         <details class="subtitle-preview"><summary>字幕テキストを表示</summary><pre>${escapeHtml(item.subtitle || '（字幕テキストなし）')}</pre></details>
@@ -114,14 +141,19 @@
       </article>`).join('');
     empty.hidden = visible.length > 0;
   }
-  function setMode(review) {
+
+  async function setMode(review) {
     heroSection.hidden = review;
     reviewSection.hidden = !review;
     document.querySelector('#mode-label').textContent = review ? 'トップへ戻る' : '字幕を確認する';
     modeToggle.setAttribute('aria-label', review ? 'トップへ戻る' : '字幕を確認する');
-    if (review && !(authenticated && authenticatedReviewer) && !restoreReviewerSession()) setAuthView();
+    if (review && !authenticatedReviewer) {
+      const restored = await restoreReviewerSession();
+      if (!restored) setAuthView();
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+
   modeToggle.addEventListener('click', () => setMode(reviewSection.hidden));
   document.querySelector('#hero-review-toggle').addEventListener('click', () => setMode(true));
   document.querySelector('#brand-home').addEventListener('click', event => {
@@ -136,48 +168,47 @@
     heroSection.hidden = false;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
-  if (window.location.hash === '#review') setMode(true);
+
   document.querySelector('#show-register').addEventListener('click', () => setAuthView('register'));
   document.querySelector('#show-login').addEventListener('click', () => setAuthView('login'));
-  document.querySelector('#continue-review').addEventListener('click', () => {
-    if (!pendingRegisteredReviewer) return setAuthView('login');
-    const account = pendingRegisteredReviewer;
-    pendingRegisteredReviewer = null;
-    showReviewerInbox(account);
+  document.querySelector('#register-return-login').addEventListener('click', () => setAuthView('login'));
+  document.querySelector('#continue-review').addEventListener('click', async () => {
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) return setAuthView('login');
+    try {
+      const profile = await fetchReviewerProfile(data.user.id);
+      await showReviewerInbox(profile, data.user);
+    } catch (profileError) {
+      showToast(profileError.message || '確認者情報を読み込めませんでした。');
+    }
   });
+
   document.querySelector('#auth-form').addEventListener('submit', async event => {
     event.preventDefault();
     const loginForm = event.currentTarget;
     const email = document.querySelector('#auth-email').value.trim().toLowerCase();
     const password = document.querySelector('#auth-password').value;
     const button = event.currentTarget.querySelector('.submit-button');
-    if (!crypto.subtle) return showToast('このブラウザーでは安全な認証機能を利用できません。');
     button.disabled = true;
     document.querySelector('#auth-submit-label').textContent = '確認しています…';
     try {
-      if (!password) throw new Error('メールアドレスまたはパスワードが違います。');
-      const account = readReviewerAccounts().find(saved => saved.email === email);
-      if (!account) throw new Error('メールアドレスまたはパスワードが違います。');
-      const expected = Uint8Array.from(atob(account.passwordHash), char => char.charCodeAt(0));
-      const salt = Uint8Array.from(atob(account.salt), char => char.charCodeAt(0));
-      const actual = Uint8Array.from(atob(await hashPassword(password, salt)), char => char.charCodeAt(0));
-      let difference = expected.length ^ actual.length;
-      for (let i = 0; i < Math.max(expected.length, actual.length); i++) difference |= (expected[i] || 0) ^ (actual[i] || 0);
-      if (difference !== 0) throw new Error('メールアドレスまたはパスワードが違います。');
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      const profile = await fetchReviewerProfile(data.user.id);
       loginForm.reset();
-      showReviewerInbox(account);
+      await showReviewerInbox(profile, data.user);
     } catch (error) {
-      showToast(error.message || '認証に失敗しました。');
+      showToast(error.message || 'ログインできませんでした。');
     } finally {
       button.disabled = false;
       document.querySelector('#auth-submit-label').textContent = 'ログイン';
     }
   });
+
   document.querySelector('#auth-register-form').addEventListener('submit', async event => {
     event.preventDefault();
     const registerForm = event.currentTarget;
     if (!registerForm.reportValidity()) return;
-    if (!crypto.subtle) return showToast('このブラウザーでは安全な認証機能を利用できません。');
     const handle = document.querySelector('#auth-handle').value.trim();
     const email = document.querySelector('#auth-register-email').value.trim().toLowerCase();
     const password = document.querySelector('#auth-register-password').value;
@@ -185,56 +216,65 @@
     if (!handle) return showToast('ハンドルネームを入力してください。');
     if (password.length < 12) return showToast('パスワードは12文字以上で設定してください。');
     if (password !== confirmPassword) return showToast('確認用パスワードが一致しません。');
-    const button = event.currentTarget.querySelector('.submit-button');
+    const button = registerForm.querySelector('.submit-button');
     button.disabled = true;
     button.querySelector('span:first-child').textContent = '登録しています…';
     try {
-      const accounts = readReviewerAccounts();
-      if (accounts.some(account => account.email === email)) throw new Error('このメールアドレスは登録済みです。');
-      if (accounts.some(account => normalizeReviewer(account.handle) === normalizeReviewer(handle))) throw new Error('このハンドルネームは登録済みです。');
-      const salt = crypto.getRandomValues(new Uint8Array(16));
-      const account = { handle, email, salt: base64(salt), passwordHash: await hashPassword(password, salt) };
-      accounts.push(account);
-      saveReviewerAccounts(accounts);
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: `${window.location.origin}${window.location.pathname}`,
+          data: { handle }
+        }
+      });
+      if (error) throw error;
       registerForm.reset();
-      pendingRegisteredReviewer = account;
-      document.querySelector('#auth-form').hidden = true;
-      document.querySelector('#auth-register-form').hidden = true;
-      document.querySelector('#show-register').parentElement.hidden = true;
-      document.querySelector('#register-login-switch').hidden = true;
-      document.querySelector('#auth-title').textContent = '登録完了';
-      document.querySelector('#auth-intro').hidden = true;
-      document.querySelector('#register-success').hidden = false;
-      document.querySelector('#registered-handle').textContent = handle;
+      showRegistrationSuccess(handle, Boolean(data.session));
     } catch (error) {
-      showToast(error.message || '登録に失敗しました。');
+      const message = error.message || '登録に失敗しました。';
+      showToast(message.includes('Database error saving new user')
+        ? '登録できませんでした。確認者名が使用済みの場合は別の名前をお試しください。'
+        : message);
     } finally {
       button.disabled = false;
       button.querySelector('span:first-child').textContent = 'アカウントを作成';
     }
   });
-  document.querySelector('#logout-button').addEventListener('click', () => {
-    localStorage.removeItem(AUTH_SESSION_KEY);
+
+  document.querySelector('#logout-button').addEventListener('click', async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) return showToast(error.message || 'ログアウトできませんでした。');
     setAuthView();
     showToast('ログアウトしました。');
   });
+
   document.querySelectorAll('.filter-tab').forEach(button => button.addEventListener('click', () => {
     activeFilter = button.dataset.filter;
     document.querySelectorAll('.filter-tab').forEach(tab => tab.classList.toggle('active', tab === button));
-    render();
+    renderItems(cachedItems);
   }));
-  list.addEventListener('click', event => {
+
+  list.addEventListener('click', async event => {
     const button = event.target.closest('[data-action]');
     if (!button) return;
-    const items = readSubmissions();
-    const index = items.findIndex(item => item.id === button.dataset.id);
-    if (index < 0) return;
-    if (!authenticated || !authenticatedReviewer || normalizeReviewer(items[index].reviewer) !== normalizeReviewer(authenticatedReviewer.handle)) return;
-    if (button.dataset.action === 'toggle') items[index].checked = !items[index].checked;
-    if (button.dataset.action === 'delete') {
-      if (!window.confirm('この提出物を削除しますか？')) return;
-      items.splice(index, 1);
-    }
-    saveSubmissions(items); render();
+    const item = cachedItems.find(saved => saved.id === button.dataset.id);
+    if (!item) return;
+    if (button.dataset.action === 'delete' && !window.confirm('この提出物を削除しますか？')) return;
+    button.disabled = true;
+    const query = supabase.from('submissions');
+    const result = button.dataset.action === 'toggle'
+      ? await query.update({ checked: !item.checked }).eq('id', item.id).select('id').maybeSingle()
+      : await query.delete().eq('id', item.id).select('id').maybeSingle();
+    if (result.error) showToast(result.error.message || '更新できませんでした。');
+    else if (!result.data) showToast('更新対象が見つかりませんでした。画面を更新してください。');
+    else await render();
+    button.disabled = false;
   });
+
+  if (!supabase) {
+    showToast('Supabaseの接続設定を読み込めません。ページを再読み込みしてください。');
+    return;
+  }
+  if (window.location.hash === '#review') setMode(true);
 })();

@@ -65,13 +65,14 @@
         </form>
         <p class="auth-switch" id="register-login-switch" hidden>すでにアカウントをお持ちの方は <button type="button" id="show-login">ログイン</button></p>
         <div class="register-success" id="register-success" hidden>
-          <p class="eyebrow"><span class="eyebrow-line"></span>REGISTRATION COMPLETE</p>
-          <h3>アカウントを作成しました</h3>
-          <p>投稿者に次のハンドルネームを伝えてください。投稿時に同じ確認者名が指定された字幕が、あなたの確認画面に表示されます。</p>
+          <p class="eyebrow"><span class="eyebrow-line"></span><span id="register-success-eyebrow">REGISTRATION COMPLETE</span></p>
+          <h3 id="register-success-title">アカウントを作成しました</h3>
+          <p id="register-success-description">投稿者に次のハンドルネームを伝えてください。投稿時に同じ確認者名が指定された字幕が、あなたの確認画面に表示されます。</p>
           <div class="registered-handle"><span>確認者ハンドルネーム</span><strong id="registered-handle"></strong></div>
           <button class="submit-button" id="continue-review" type="button"><span>確認画面へ進む</span><span class="button-arrow">↗</span></button>
+          <button class="submit-button" id="register-return-login" type="button" hidden><span>ログイン画面へ戻る</span><span class="button-arrow">↗</span></button>
         </div>
-        <p class="auth-local-note"><span>ⓘ</span> ローカル試作のアカウント情報と提出データは、このブラウザー内に保存されます。公開サイトで複数端末から使うには、サーバーと認証機能が必要です。</p>
+        <p class="auth-local-note"><span>ⓘ</span> 確認者アカウントはメールアドレスで登録します。投稿内容は確認者名に紐づいて保存されます。</p>
       </div>
       <div id="review-dashboard" hidden>
       <div class="section-heading">
@@ -79,15 +80,17 @@
         <p class="section-aside">ログイン中の確認者に指定された投稿を表示します。<br><span id="inbox-count">0 件</span></p>
       </div>
       <div class="review-footer"><span id="signed-in-label"></span><button class="small-action" id="logout-button" type="button">ログアウト</button></div>
-      <div class="inbox-toolbar"><div class="filter-tabs"><button class="filter-tab active" data-filter="all">すべて <span id="count-all">0</span></button><button class="filter-tab" data-filter="new">未確認 <span id="count-new">0</span></button><button class="filter-tab" data-filter="checked">確認済み <span id="count-checked">0</span></button></div><span class="inbox-meta">LOCAL INBOX <span>↗</span></span></div>
+      <div class="inbox-toolbar"><div class="filter-tabs"><button class="filter-tab active" data-filter="all">すべて <span id="count-all">0</span></button><button class="filter-tab" data-filter="new">未確認 <span id="count-new">0</span></button><button class="filter-tab" data-filter="checked">確認済み <span id="count-checked">0</span></button></div><span class="inbox-meta">SHARED INBOX <span>↗</span></span></div>
       <div class="submission-list" id="submission-list"></div>
       <div class="empty-state" id="empty-state"><div class="empty-icon">↘</div><h3>提出物はまだありません</h3><p>フォームから字幕が提出されると、ここに表示されます。</p></div>
-      <p class="local-notice"><span>ⓘ</span> このデモのアカウント情報と提出データは、このブラウザー内にだけ保存されます。</p>
+      <p class="local-notice"><span>ⓘ</span> 確認者名が一致する提出物だけを表示します。</p>
       </div>
     </section>
   </main>
   <footer><a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span class="brand-name">字幕<span>ポスト</span></span></a><span>WORDS TRAVEL FURTHER.</span><span class="footer-year">字幕ポストサイト -風の音- © 2026 Barson as a Service</span></footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
