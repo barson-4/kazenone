@@ -32,6 +32,7 @@ alter table public.submissions enable row level security;
 revoke all on table public.reviewer_profiles from anon, authenticated;
 revoke all on table public.submissions from anon, authenticated;
 grant select on table public.reviewer_profiles to authenticated;
+grant insert (user_id, handle) on table public.reviewer_profiles to authenticated;
 grant insert (reviewer_handle, work, submitter_name, language, contact, note, subtitle)
   on table public.submissions to anon, authenticated;
 grant select, delete on table public.submissions to authenticated;
@@ -41,6 +42,11 @@ drop policy if exists "Reviewers can read their own profile" on public.reviewer_
 create policy "Reviewers can read their own profile"
   on public.reviewer_profiles for select to authenticated
   using (user_id = (select auth.uid()));
+
+drop policy if exists "Reviewers can create their own profile" on public.reviewer_profiles;
+create policy "Reviewers can create their own profile"
+  on public.reviewer_profiles for insert to authenticated
+  with check (user_id = (select auth.uid()));
 
 drop policy if exists "Anyone can submit captions" on public.submissions;
 create policy "Anyone can submit captions"
@@ -92,7 +98,11 @@ as $$
 declare
   submitted_handle text := btrim(new.raw_user_meta_data ->> 'handle');
 begin
-  if submitted_handle is null or char_length(submitted_handle) not between 1 and 80 then
+  if submitted_handle is null or submitted_handle = '' then
+    -- Google OAuth users choose their public reviewer handle after their first login.
+    return new;
+  end if;
+  if char_length(submitted_handle) not between 1 and 80 then
     raise exception 'A valid reviewer handle is required';
   end if;
 

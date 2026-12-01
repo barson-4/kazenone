@@ -17,9 +17,9 @@
 
 ### 確認者
 
-1. 「字幕を確認する」からアカウントを登録します。
+1. 「字幕を確認する」からGoogleでログインします。初回のみ、確認者ハンドルネームを登録します。
 2. 登録したハンドルネームを投稿者へ伝えます。
-3. メール確認を求められた場合は、メール内のリンクを開いてからログインします。
+3. 既存アカウントはメールアドレスとパスワードでもログインできます。
 
 ## 運用メモ
 
@@ -35,7 +35,11 @@
 2. DashboardのSQL Editorで [`supabase/schema.sql`](supabase/schema.sql) を実行します。テーブル、認証プロフィール作成トリガー、RLS、API権限を設定します。
 3. AuthenticationのURL Configurationで、Site URLを `https://barson-4.github.io/kazenone/` に設定します。ローカルで登録確認メールを使う場合は、利用する開発用URLもRedirect URLsに追加します。
 4. Project URLとPublishable keyを `supabase-config.js` に設定します。Secret keyは使いません。
-5. GitHub Pagesから登録・投稿・確認を行うには、変更した静的ファイルをGitHubへpushします。
+5. Google OAuthを有効にする場合は、既存DBではSQL Editorで [`supabase/google-oauth-migration.sql`](supabase/google-oauth-migration.sql) を一度実行します。新規DBでは上記schema.sqlに含まれます。
+6. Google Cloud ConsoleでWeb application型OAuthクライアントを作成し、Authorized JavaScript originsに `https://barson-4.github.io` とローカル開発元（例：`http://127.0.0.1:8000`）を設定します。Authorized redirect URIにはSupabase DashboardのAuthentication > Providers > Googleに表示されるCallback URLを登録します。
+7. Supabase DashboardのAuthentication > Providers > Googleでプロバイダーを有効にし、GoogleのClient IDとClient Secretを設定します。Secretはソースコードやチャットに貼らないでください。
+8. Authentication > URL ConfigurationのRedirect URLsに `https://barson-4.github.io/kazenone/` とローカル開発URLを追加します。
+9. GitHub Pagesから登録・投稿・確認を行うには、変更した静的ファイルをGitHubへpushします。
 
 ## ローカルでの確認
 

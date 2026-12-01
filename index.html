@@ -50,6 +50,9 @@
         <p class="eyebrow"><span class="eyebrow-line"></span>REVIEWER ACCESS</p>
         <h2 id="auth-title">確認者ログイン</h2>
         <p class="auth-intro" id="auth-intro">提出物を確認するには、確認者アカウントでログインしてください。</p>
+        <button class="oauth-button" id="google-oauth-button" type="button"><span class="google-mark" aria-hidden="true">G</span><span>Googleで続ける</span></button>
+        <p class="oauth-hint" id="oauth-hint">初めての方はGoogleでログイン後、確認者ハンドルネームを登録します。</p>
+        <div class="auth-divider" id="auth-divider"><span>メールアドレスで続ける</span></div>
         <form id="auth-form">
           <label class="field"><span class="field-label">メールアドレス</span><input id="auth-email" type="email" autocomplete="username" required placeholder="reviewer@example.com"></label>
           <label class="field"><span class="field-label">パスワード</span><input id="auth-password" type="password" autocomplete="current-password" minlength="12" required placeholder="パスワード"></label>
@@ -63,6 +66,10 @@
           <label class="field"><span class="field-label">パスワード（確認）<b>必須</b></span><input id="auth-register-confirm" type="password" minlength="12" required autocomplete="new-password" placeholder="もう一度入力"></label>
           <button class="submit-button" type="submit"><span>アカウントを作成</span><span class="button-arrow">↗</span></button>
         </form>
+        <form id="reviewer-profile-setup" hidden>
+          <label class="field"><span class="field-label">確認者ハンドルネーム <b>必須</b><span>投稿者に指定してもらう名前</span></span><input id="oauth-handle" required maxlength="80" autocomplete="nickname" placeholder="例：kazenone-review"></label>
+          <button class="submit-button" type="submit"><span>ハンドルネームを登録</span><span class="button-arrow">↗</span></button>
+        </form>
         <p class="auth-switch" id="register-login-switch" hidden>すでにアカウントをお持ちの方は <button type="button" id="show-login">ログイン</button></p>
         <div class="register-success" id="register-success" hidden>
           <p class="eyebrow"><span class="eyebrow-line"></span><span id="register-success-eyebrow">REGISTRATION COMPLETE</span></p>
@@ -72,7 +79,7 @@
           <button class="submit-button" id="continue-review" type="button"><span>確認画面へ進む</span><span class="button-arrow">↗</span></button>
           <button class="submit-button" id="register-return-login" type="button" hidden><span>ログイン画面へ戻る</span><span class="button-arrow">↗</span></button>
         </div>
-        <p class="auth-local-note"><span>ⓘ</span> 確認者アカウントはメールアドレスで登録します。投稿内容は確認者名に紐づいて保存されます。</p>
+        <p class="auth-local-note" id="auth-local-note"><span>ⓘ</span> メールアドレスでの登録・ログインも引き続き利用できます。投稿内容は確認者名に紐づいて保存されます。</p>
       </div>
       <div id="review-dashboard" hidden>
       <div class="section-heading">

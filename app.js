@@ -10,6 +10,7 @@
   let toastTimer;
   let authenticatedReviewer = null;
   let cachedItems = [];
+  let pendingProfileUser = null;
 
   function showToast(message) {
     toast.textContent = message;
@@ -47,6 +48,11 @@
       : '提出物を確認するには、確認者アカウントでログインしてください。';
     document.querySelector('#auth-form').hidden = view === 'register';
     document.querySelector('#auth-register-form').hidden = view !== 'register';
+    document.querySelector('#reviewer-profile-setup').hidden = true;
+    document.querySelector('#google-oauth-button').hidden = false;
+    document.querySelector('#oauth-hint').hidden = false;
+    document.querySelector('#auth-divider').hidden = false;
+    document.querySelector('#auth-local-note').hidden = false;
     document.querySelector('#show-register').parentElement.hidden = view === 'register';
     document.querySelector('#register-login-switch').hidden = view !== 'register';
     document.querySelector('#register-success').hidden = true;
@@ -68,6 +74,10 @@
     document.querySelector('#continue-review').hidden = !hasSession;
     document.querySelector('#register-return-login').hidden = hasSession;
     document.querySelector('#register-success').hidden = false;
+    document.querySelector('#google-oauth-button').hidden = true;
+    document.querySelector('#oauth-hint').hidden = true;
+    document.querySelector('#auth-divider').hidden = true;
+    document.querySelector('#auth-local-note').hidden = true;
   }
 
   async function fetchReviewerProfile(userId) {
@@ -77,8 +87,27 @@
       .eq('user_id', userId)
       .maybeSingle();
     if (error) throw error;
-    if (!data) throw new Error('確認者プロフィールを読み込めません。Supabaseの設定SQLが実行済みか確認してください。');
     return data;
+  }
+
+  function showProfileSetup(user) {
+    pendingProfileUser = user;
+    authenticatedReviewer = null;
+    document.querySelector('#review-dashboard').hidden = true;
+    document.querySelector('#review-auth').hidden = false;
+    document.querySelector('#auth-title').textContent = '確認者名を登録';
+    document.querySelector('#auth-intro').textContent = `Googleアカウント（${user.email || ''}）でログインしました。投稿者に伝える確認者ハンドルネームを設定してください。`;
+    document.querySelector('#auth-intro').hidden = false;
+    document.querySelector('#auth-form').hidden = true;
+    document.querySelector('#auth-register-form').hidden = true;
+    document.querySelector('#reviewer-profile-setup').hidden = false;
+    document.querySelector('#show-register').parentElement.hidden = true;
+    document.querySelector('#register-login-switch').hidden = true;
+    document.querySelector('#register-success').hidden = true;
+    document.querySelector('#google-oauth-button').hidden = true;
+    document.querySelector('#oauth-hint').hidden = true;
+    document.querySelector('#auth-divider').hidden = true;
+    document.querySelector('#auth-local-note').hidden = true;
   }
 
   async function showReviewerInbox(profile, user) {
@@ -99,6 +128,10 @@
     if (!data.session?.user) return false;
     try {
       const profile = await fetchReviewerProfile(data.session.user.id);
+      if (!profile) {
+        showProfileSetup(data.session.user);
+        return true;
+      }
       await showReviewerInbox(profile, data.session.user);
       return true;
     } catch (profileError) {
@@ -177,9 +210,50 @@
     if (error || !data.user) return setAuthView('login');
     try {
       const profile = await fetchReviewerProfile(data.user.id);
+      if (!profile) return showProfileSetup(data.user);
       await showReviewerInbox(profile, data.user);
     } catch (profileError) {
       showToast(profileError.message || '確認者情報を読み込めませんでした。');
+    }
+  });
+
+  document.querySelector('#google-oauth-button').addEventListener('click', async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      const redirectTo = new URL('./', window.location.href).href;
+      window.sessionStorage.setItem('kazenone.review-after-oauth', '1');
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo }
+      });
+      if (error) throw error;
+    } catch (error) {
+      window.sessionStorage.removeItem('kazenone.review-after-oauth');
+      showToast(error.message || 'Googleログインを開始できませんでした。');
+      button.disabled = false;
+    }
+  });
+
+  document.querySelector('#reviewer-profile-setup').addEventListener('submit', async event => {
+    event.preventDefault();
+    const handle = document.querySelector('#oauth-handle').value.trim();
+    if (!pendingProfileUser || !handle) return showToast('確認者ハンドルネームを入力してください。');
+    const button = event.currentTarget.querySelector('.submit-button');
+    button.disabled = true;
+    try {
+      const { data, error } = await supabase.from('reviewer_profiles')
+        .insert({ user_id: pendingProfileUser.id, handle })
+        .select('user_id, handle').single();
+      if (error) throw error;
+      await showReviewerInbox(data, pendingProfileUser);
+      showToast('確認者ハンドルネームを登録しました。');
+    } catch (error) {
+      showToast(error.code === '23505'
+        ? 'このハンドルネームはすでに使われています。別の名前をお試しください。'
+        : error.message || 'ハンドルネームを登録できませんでした。Supabaseの移行SQLが未実行の可能性があります。');
+    } finally {
+      button.disabled = false;
     }
   });
 
@@ -195,6 +269,10 @@
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
       const profile = await fetchReviewerProfile(data.user.id);
+      if (!profile) {
+        showProfileSetup(data.user);
+        return;
+      }
       loginForm.reset();
       await showReviewerInbox(profile, data.user);
     } catch (error) {
@@ -276,5 +354,7 @@
     showToast('Supabaseの接続設定を読み込めません。ページを再読み込みしてください。');
     return;
   }
-  if (window.location.hash === '#review') setMode(true);
+  const returnedFromOAuth = window.sessionStorage.getItem('kazenone.review-after-oauth') === '1';
+  if (returnedFromOAuth) window.sessionStorage.removeItem('kazenone.review-after-oauth');
+  if (returnedFromOAuth || window.location.hash === '#review' || window.location.hash.includes('access_token=') || new URLSearchParams(window.location.search).has('code')) setMode(true);
 })();
