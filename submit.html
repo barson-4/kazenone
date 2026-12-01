@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4ee">
+  <title>字幕を提出する — 字幕ポスト</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="字幕ポスト トップ">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="brand-name">字幕<span>ポスト</span></span>
+    </a>
+    <a class="mode-toggle submit-nav" href="submit.html" aria-current="page"><span>字幕を投稿する</span><span class="arrow">↗</span></a>
+    <a class="mode-toggle" href="index.html#review" aria-label="字幕を確認する"><span class="mode-icon">▤</span><span>字幕を確認する</span><span class="arrow">↗</span></a>
+  </header>
+  <main id="top">
+<section class="submit-section" id="submit">
+      <div class="section-heading">
+        <div><p class="eyebrow"><span class="eyebrow-line"></span>SUBMISSION</p><h2>字幕を提出する</h2></div>
+        <p class="section-aside">ひとつずつ、大切に受け取ります。<br><span>必要事項と字幕テキストを入力してください。</span></p>
+      </div>
+
+      <div class="form-layout">
+        <div class="form-main">
+          <form id="submission-form">
+            <label class="field"><span class="field-label">確認者 <b>必須</b><span class="format-hint">確認者のハンドルネームを入力してください</span></span><input name="reviewer" required placeholder="例：kazenone-review" maxlength="80"></label>
+            <div class="field-row">
+              <label class="field"><span class="field-label">作品名 <b>必須</b></span><input name="work" required placeholder="例：海辺の手紙" maxlength="100"></label>
+              <label class="field"><span class="field-label">提出者名 <b>必須</b></span><input name="name" required placeholder="表示名・ハンドルネーム" maxlength="80"></label>
+            </div>
+            <div class="field-row">
+              <label class="field"><span class="field-label">言語 <b>必須</b></span><span class="select-wrap"><select name="language" required><option value="" disabled selected>字幕の言語を選択</option><option>日本語</option><option>English</option><option>中文（繁體）</option><option>中文（简体）</option><option>한국어</option><option>その他</option></select></span></label>
+              <label class="field"><span class="field-label">連絡先 <small>任意</small></span><input name="contact" type="email" placeholder="確認事項がある場合に使用します" maxlength="160"></label>
+            </div>
+            <label class="field"><span class="field-label">メモ <small>任意</small></span><textarea name="note" rows="3" placeholder="訳注や補足があれば記入してください" maxlength="1000"></textarea></label>
+
+            <label class="field subtitle-field"><span class="field-label">字幕テキスト <b>必須</b><span class="format-hint">SRT / VTT などをそのまま貼り付けできます</span></span><textarea name="subtitle" rows="10" maxlength="50000" required placeholder="例：&#10;1&#10;00:00:01,200 --> 00:00:03,400&#10;ここに字幕を入力してください。&#10;&#10;2&#10;00:00:04,000 --> 00:00:06,000&#10;タイムコードと字幕を続けて入力できます。"></textarea><span class="text-size-note">タイムコードがないテキストだけでも提出できます。50,000文字まで。</span></label>
+            <label class="consent"><input type="checkbox" name="consent" required><span class="custom-check"></span><span>字幕が作品の確認・公開準備に使用されることを確認しました。</span></label>
+            <button class="submit-button" type="submit"><span>字幕を提出する</span><span class="button-arrow">↗</span></button>
+            <p class="form-footnote"><span>↳</span> 提出後に内容の確認を行います。確認結果はこのサイトでは通知されません。</p>
+          </form>
+        </div>
+        <aside class="form-aside">
+          <div class="aside-number">01 <span>— 03</span></div>
+          <h3>提出前に<br>ご確認ください。</h3>
+          <ol class="check-list"><li><span>01</span>対象の作品名を記入</li><li><span>02</span>字幕テキストを貼り付け</li><li><span>03</span>提出ボタンで送信</li></ol>
+          <div class="aside-rule"></div>
+          <p class="privacy-note">提出内容は字幕の確認にのみ使用します。連絡先は任意です。</p>
+          <div class="aside-decoration">字幕は、<br>ひとりから<br>ひとへ。</div>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <footer><a class="brand footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span class="brand-name">字幕<span>ポスト</span></span></a><span>WORDS TRAVEL FURTHER.</span><span class="footer-year">字幕ポストサイト -風の音- © 2026 Barson as a Service</span></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="submit.js"></script>
+</body>
+</html>
