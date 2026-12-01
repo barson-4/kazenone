@@ -37,7 +37,7 @@
         throw error;
       }
       form.reset();
-      showToast('字幕を受け取りました。ありがとうございます。');
+      showToast('投稿を受け取りました。ありがとうございました。');
     } catch (error) {
       showToast(error.message || '保存できませんでした。内容を確認して再度お試しください。');
     } finally {

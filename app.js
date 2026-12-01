@@ -37,47 +37,18 @@
     return error?.message || '提出物を読み込めませんでした。時間をおいて再度お試しください。';
   }
 
-  function setAuthView(view = 'login') {
+  function setAuthView() {
     authenticatedReviewer = null;
     document.querySelector('#review-dashboard').hidden = true;
     document.querySelector('#review-auth').hidden = false;
     document.querySelector('#auth-intro').hidden = false;
-    document.querySelector('#auth-title').textContent = view === 'register' ? '確認者アカウント新規登録' : '確認者ログイン';
-    document.querySelector('#auth-intro').textContent = view === 'register'
-      ? '登録したハンドルネームを、投稿者へ確認者名として伝えてください。'
-      : '提出物を確認するには、確認者アカウントでログインしてください。';
-    document.querySelector('#auth-form').hidden = view === 'register';
-    document.querySelector('#auth-register-form').hidden = view !== 'register';
+    document.querySelector('#auth-title').textContent = '確認者ログイン';
+    document.querySelector('#auth-intro').textContent = '投稿を受け取るには、Googleアカウントでログインしてください。';
     document.querySelector('#reviewer-profile-setup').hidden = true;
+    document.querySelector('#profile-setup-logout-wrap').hidden = true;
     document.querySelector('#google-oauth-button').hidden = false;
     document.querySelector('#oauth-hint').hidden = false;
-    document.querySelector('#auth-divider').hidden = false;
     document.querySelector('#auth-local-note').hidden = false;
-    document.querySelector('#show-register').parentElement.hidden = view === 'register';
-    document.querySelector('#register-login-switch').hidden = view !== 'register';
-    document.querySelector('#register-success').hidden = true;
-  }
-
-  function showRegistrationSuccess(handle, hasSession) {
-    document.querySelector('#auth-form').hidden = true;
-    document.querySelector('#auth-register-form').hidden = true;
-    document.querySelector('#show-register').parentElement.hidden = true;
-    document.querySelector('#register-login-switch').hidden = true;
-    document.querySelector('#auth-title').textContent = hasSession ? '登録完了' : '確認メールを送信しました';
-    document.querySelector('#auth-intro').hidden = true;
-    document.querySelector('#register-success-eyebrow').textContent = hasSession ? 'REGISTRATION COMPLETE' : 'CHECK YOUR EMAIL';
-    document.querySelector('#register-success-title').textContent = hasSession ? 'アカウントを作成しました' : '確認メールを送信しました';
-    document.querySelector('#register-success-description').textContent = hasSession
-      ? '投稿者に次のハンドルネームを伝えてください。投稿時に同じ確認者名が指定された字幕が、あなたの確認画面に表示されます。'
-      : 'Supabase Auth <noreply@mail.app.supabase.io> から確認メールが届きます。メール内のリンクで登録を確認してください。見つからない場合は迷惑メールもご確認ください。投稿者には次のハンドルネームを伝えてください。';
-    document.querySelector('#registered-handle').textContent = handle;
-    document.querySelector('#continue-review').hidden = !hasSession;
-    document.querySelector('#register-return-login').hidden = hasSession;
-    document.querySelector('#register-success').hidden = false;
-    document.querySelector('#google-oauth-button').hidden = true;
-    document.querySelector('#oauth-hint').hidden = true;
-    document.querySelector('#auth-divider').hidden = true;
-    document.querySelector('#auth-local-note').hidden = true;
   }
 
   async function fetchReviewerProfile(userId) {
@@ -98,15 +69,10 @@
     document.querySelector('#auth-title').textContent = '確認者名を登録';
     document.querySelector('#auth-intro').textContent = `Googleアカウント（${user.email || ''}）でログインしました。投稿者に伝える確認者ハンドルネームを設定してください。`;
     document.querySelector('#auth-intro').hidden = false;
-    document.querySelector('#auth-form').hidden = true;
-    document.querySelector('#auth-register-form').hidden = true;
     document.querySelector('#reviewer-profile-setup').hidden = false;
-    document.querySelector('#show-register').parentElement.hidden = true;
-    document.querySelector('#register-login-switch').hidden = true;
-    document.querySelector('#register-success').hidden = true;
+    document.querySelector('#profile-setup-logout-wrap').hidden = false;
     document.querySelector('#google-oauth-button').hidden = true;
     document.querySelector('#oauth-hint').hidden = true;
-    document.querySelector('#auth-divider').hidden = true;
     document.querySelector('#auth-local-note').hidden = true;
   }
 
@@ -178,8 +144,8 @@
   async function setMode(review) {
     heroSection.hidden = review;
     reviewSection.hidden = !review;
-    document.querySelector('#mode-label').textContent = review ? 'トップへ戻る' : '字幕を確認する';
-    modeToggle.setAttribute('aria-label', review ? 'トップへ戻る' : '字幕を確認する');
+    document.querySelector('#mode-label').textContent = review ? 'トップへ戻る' : '受け取る';
+    modeToggle.setAttribute('aria-label', review ? 'トップへ戻る' : '受け取る');
     if (review && !authenticatedReviewer) {
       const restored = await restoreReviewerSession();
       if (!restored) setAuthView();
@@ -200,21 +166,6 @@
     setMode(false);
     heroSection.hidden = false;
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
-
-  document.querySelector('#show-register').addEventListener('click', () => setAuthView('register'));
-  document.querySelector('#show-login').addEventListener('click', () => setAuthView('login'));
-  document.querySelector('#register-return-login').addEventListener('click', () => setAuthView('login'));
-  document.querySelector('#continue-review').addEventListener('click', async () => {
-    const { data, error } = await supabase.auth.getUser();
-    if (error || !data.user) return setAuthView('login');
-    try {
-      const profile = await fetchReviewerProfile(data.user.id);
-      if (!profile) return showProfileSetup(data.user);
-      await showReviewerInbox(profile, data.user);
-    } catch (profileError) {
-      showToast(profileError.message || '確認者情報を読み込めませんでした。');
-    }
   });
 
   document.querySelector('#google-oauth-button').addEventListener('click', async event => {
@@ -249,75 +200,21 @@
       await showReviewerInbox(data, pendingProfileUser);
       showToast('確認者ハンドルネームを登録しました。');
     } catch (error) {
-      showToast(error.code === '23505'
-        ? 'このハンドルネームはすでに使われています。別の名前をお試しください。'
-        : error.message || 'ハンドルネームを登録できませんでした。Supabaseの移行SQLが未実行の可能性があります。');
+      if (error.code === '23505') showToast('このハンドルネームはすでに使われています。別の名前をお試しください。');
+      else if (error.code === '23503') showToast('古いログイン状態が残っています。下のボタンからログアウトし、Googleでログインし直してください。');
+      else showToast(error.message || 'ハンドルネームを登録できませんでした。Supabaseの移行SQLが未実行の可能性があります。');
     } finally {
       button.disabled = false;
     }
   });
 
-  document.querySelector('#auth-form').addEventListener('submit', async event => {
-    event.preventDefault();
-    const loginForm = event.currentTarget;
-    const email = document.querySelector('#auth-email').value.trim().toLowerCase();
-    const password = document.querySelector('#auth-password').value;
-    const button = event.currentTarget.querySelector('.submit-button');
-    button.disabled = true;
-    document.querySelector('#auth-submit-label').textContent = '確認しています…';
-    try {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) throw error;
-      const profile = await fetchReviewerProfile(data.user.id);
-      if (!profile) {
-        showProfileSetup(data.user);
-        return;
-      }
-      loginForm.reset();
-      await showReviewerInbox(profile, data.user);
-    } catch (error) {
-      showToast(error.message || 'ログインできませんでした。');
-    } finally {
-      button.disabled = false;
-      document.querySelector('#auth-submit-label').textContent = 'ログイン';
-    }
-  });
-
-  document.querySelector('#auth-register-form').addEventListener('submit', async event => {
-    event.preventDefault();
-    const registerForm = event.currentTarget;
-    if (!registerForm.reportValidity()) return;
-    const handle = document.querySelector('#auth-handle').value.trim();
-    const email = document.querySelector('#auth-register-email').value.trim().toLowerCase();
-    const password = document.querySelector('#auth-register-password').value;
-    const confirmPassword = document.querySelector('#auth-register-confirm').value;
-    if (!handle) return showToast('ハンドルネームを入力してください。');
-    if (password.length < 12) return showToast('パスワードは12文字以上で設定してください。');
-    if (password !== confirmPassword) return showToast('確認用パスワードが一致しません。');
-    const button = registerForm.querySelector('.submit-button');
-    button.disabled = true;
-    button.querySelector('span:first-child').textContent = '登録しています…';
-    try {
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo: `${window.location.origin}${window.location.pathname}`,
-          data: { handle }
-        }
-      });
-      if (error) throw error;
-      registerForm.reset();
-      showRegistrationSuccess(handle, Boolean(data.session));
-    } catch (error) {
-      const message = error.message || '登録に失敗しました。';
-      showToast(message.includes('Database error saving new user')
-        ? '登録できませんでした。確認者名が使用済みの場合は別の名前をお試しください。'
-        : message);
-    } finally {
-      button.disabled = false;
-      button.querySelector('span:first-child').textContent = 'アカウントを作成';
-    }
+  document.querySelector('#profile-setup-logout').addEventListener('click', async () => {
+    const { error } = await supabase.auth.signOut({ scope: 'local' });
+    if (error) return showToast(error.message || 'ログアウトできませんでした。');
+    pendingProfileUser = null;
+    document.querySelector('#oauth-handle').value = '';
+    setAuthView();
+    showToast('ログアウトしました。Googleログインをやり直してください。');
   });
 
   document.querySelector('#logout-button').addEventListener('click', async () => {
@@ -325,6 +222,54 @@
     if (error) return showToast(error.message || 'ログアウトできませんでした。');
     setAuthView();
     showToast('ログアウトしました。');
+  });
+
+  const deleteAccountDialog = document.querySelector('#delete-account-dialog');
+  const deleteAccountHandleInput = document.querySelector('#delete-account-handle');
+  const confirmDeleteAccountButton = document.querySelector('#confirm-delete-account');
+  document.querySelector('#delete-account-button').addEventListener('click', () => {
+    if (!authenticatedReviewer) return showToast('ログイン状態を確認できません。再ログインしてください。');
+    deleteAccountHandleInput.value = '';
+    confirmDeleteAccountButton.disabled = true;
+    deleteAccountDialog.showModal();
+    deleteAccountHandleInput.focus();
+  });
+  document.querySelector('#cancel-delete-account').addEventListener('click', () => deleteAccountDialog.close());
+  deleteAccountHandleInput.addEventListener('input', () => {
+    confirmDeleteAccountButton.disabled = deleteAccountHandleInput.value.trim() !== authenticatedReviewer?.handle;
+  });
+  document.querySelector('#delete-account-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!authenticatedReviewer || deleteAccountHandleInput.value.trim() !== authenticatedReviewer.handle) return;
+    confirmDeleteAccountButton.disabled = true;
+    confirmDeleteAccountButton.textContent = '削除しています…';
+    try {
+      const { error } = await supabase.functions.invoke('delete-reviewer-account', { method: 'POST' });
+      if (error) {
+        let message = error.message || 'アカウントを削除できませんでした。';
+        if (error.context && typeof error.context.json === 'function') {
+          try {
+            const details = await error.context.json();
+            message = details.error || details.message || message;
+          } catch {
+            // Keep the SDK message when the response body is not JSON.
+          }
+        }
+        throw new Error(message);
+      }
+      await supabase.auth.signOut({ scope: 'local' });
+      authenticatedReviewer = null;
+      cachedItems = [];
+      deleteAccountDialog.close();
+      setMode(false);
+      setAuthView();
+      showToast('確認者アカウントと宛先の提出物を削除しました。ハンドルネームは再利用できます。');
+    } catch (error) {
+      showToast(error.message || 'アカウントを削除できませんでした。時間をおいて再度お試しください。');
+      confirmDeleteAccountButton.disabled = false;
+    } finally {
+      confirmDeleteAccountButton.textContent = 'アカウントと提出物を削除';
+    }
   });
 
   document.querySelectorAll('.filter-tab').forEach(button => button.addEventListener('click', () => {

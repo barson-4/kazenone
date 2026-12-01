@@ -19,8 +19,6 @@
 .oauth-button:disabled{opacity:.6;cursor:wait}
 .google-mark{font:700 16px Arial,sans-serif;color:#4285f4}
 .oauth-hint{font-size:9px;line-height:1.8;color:#858b81;margin:9px 0 0;text-align:center}
-.auth-divider{display:flex;align-items:center;gap:12px;color:#a0a49a;font-size:9px;margin:20px 0}
-.auth-divider:before,.auth-divider:after{content:"";height:1px;background:var(--line);flex:1}
 .auth-card .field{margin-bottom:17px}
 .auth-card .field-label span{font-size:9px;color:#a0a49a;font-weight:400;margin-left:6px}
 .auth-card .submit-button{margin-top:8px}
@@ -28,14 +26,6 @@
 .auth-local-note span{color:var(--green);margin-right:4px}
 .auth-switch{font-size:10px;color:#7f857d;margin:18px 0 0;text-align:center}
 .auth-switch button{border:0;background:transparent;color:var(--green-dark);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:3px}
-.register-success{padding-top:10px}
-.register-success .eyebrow{margin-bottom:14px}
-.register-success h3{font-size:18px;margin:0 0 10px;letter-spacing:-.04em}
-.register-success>p:not(.eyebrow){font-size:10px;color:#7f857d;line-height:1.9;margin:0 0 18px}
-.registered-handle{padding:13px 15px;background:#f3f5ef;border:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
-.registered-handle span{font-size:9px;color:#858b81}
-.registered-handle strong{font-size:15px;color:var(--green-dark);overflow-wrap:anywhere}
-.register-success .submit-button{margin-top:20px}
 .review-footer{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:14px;margin-top:24px;color:#92978e;font-size:9px}
 @media(max-width:760px){.auth-card{margin:8px auto 35px;padding:25px 20px}}
 
@@ -43,6 +33,20 @@
 
 .review-footer{border:1px solid var(--line);background:var(--white);padding:10px 12px;margin:0 0 16px;color:var(--muted)}
 .review-footer .small-action{color:var(--green-dark);font-size:10px;padding:8px 12px}
+.review-account-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.review-footer .small-action.danger{color:#a7503a;border-color:#e4c8bd}
+.review-footer .small-action.danger:hover{color:#8e3e2b;border-color:#c7836c;background:#fbf3ef}
+.account-delete-dialog{width:min(520px,calc(100% - 32px));border:1px solid var(--line);padding:28px;background:var(--white);color:var(--ink);box-shadow:0 18px 70px #16201830}
+.account-delete-dialog::backdrop{background:#17201980}
+.account-delete-dialog .eyebrow{margin-bottom:13px}
+.account-delete-dialog h2{font-size:20px;letter-spacing:-.05em;margin:0 0 12px}
+.account-delete-dialog form>p:not(.eyebrow){font-size:11px;color:#737a72;line-height:1.9;margin:0 0 22px}
+.account-delete-dialog .field{margin-bottom:18px}
+.account-delete-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.account-delete-actions .small-action{font-size:10px;padding:10px 13px}
+.account-delete-actions .danger{color:#9d3e29;border-color:#ca8f7d}
+.account-delete-actions .danger:disabled{opacity:.42;cursor:not-allowed}
+@media(max-width:480px){.review-footer{align-items:flex-start;gap:10px;flex-direction:column}.review-account-actions{justify-content:flex-start}.account-delete-dialog{padding:22px 18px}}
 
 .submit-section,.review-section{scroll-margin-top:76px}
 @media(max-width:760px){.submit-section,.review-section{scroll-margin-top:64px}}

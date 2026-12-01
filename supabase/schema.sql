@@ -117,3 +117,30 @@ drop trigger if exists on_auth_user_created_reviewer_profile on auth.users;
 create trigger on_auth_user_created_reviewer_profile
   after insert on auth.users
   for each row execute procedure public.create_reviewer_profile();
+
+create or replace function public.delete_reviewer_submissions_before_auth_user_delete()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  reviewer_key text;
+begin
+  select profile.handle_key into reviewer_key
+  from public.reviewer_profiles as profile
+  where profile.user_id = old.id;
+
+  if reviewer_key is not null then
+    delete from public.submissions
+    where reviewer_handle_key = reviewer_key;
+  end if;
+  return old;
+end;
+$$;
+
+revoke all on function public.delete_reviewer_submissions_before_auth_user_delete() from public, anon, authenticated;
+drop trigger if exists on_auth_user_deleted_reviewer_submissions on auth.users;
+create trigger on_auth_user_deleted_reviewer_submissions
+  before delete on auth.users
+  for each row execute procedure public.delete_reviewer_submissions_before_auth_user_delete();

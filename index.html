@@ -16,9 +16,9 @@
       <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
       <span class="brand-name">字幕<span>ポスト</span></span>
     </a>
-    <a class="mode-toggle submit-nav" href="submit.html"><span>字幕を投稿する</span><span class="arrow">↗</span></a>
-    <button class="mode-toggle" id="mode-toggle" type="button" aria-label="字幕を確認する">
-      <span class="mode-icon">▤</span><span id="mode-label">字幕を確認する</span><span class="arrow">↗</span>
+    <a class="mode-toggle submit-nav" href="submit.html"><span>投稿する</span><span class="arrow">↗</span></a>
+    <button class="mode-toggle" id="mode-toggle" type="button" aria-label="受け取る">
+      <span class="mode-icon">▤</span><span id="mode-label">受け取る</span><span class="arrow">↗</span>
     </button>
   </header>
 
@@ -28,8 +28,8 @@
         <h1>あなたの言葉で、<br><em>作品に字幕を。</em></h1>
         <p class="hero-description">できあがった字幕を、ここから届けてください。<br>受け取った字幕はクリエイターに届けます。</p>
         <div class="hero-actions">
-          <a class="mode-toggle" href="submit.html"><span>字幕を投稿する</span><span class="arrow">↗</span></a>
-          <button class="mode-toggle" id="hero-review-toggle" type="button"><span>字幕を確認する</span><span class="arrow">↗</span></button>
+          <a class="mode-toggle" href="submit.html"><span>投稿する</span><span class="arrow">↗</span></a>
+          <button class="mode-toggle" id="hero-review-toggle" type="button"><span>受け取る</span><span class="arrow">↗</span></button>
         </div>
       </div>
       <div class="hero-art" aria-hidden="true">
@@ -49,49 +49,36 @@
       <div class="auth-card" id="review-auth">
         <p class="eyebrow"><span class="eyebrow-line"></span>REVIEWER ACCESS</p>
         <h2 id="auth-title">確認者ログイン</h2>
-        <p class="auth-intro" id="auth-intro">提出物を確認するには、確認者アカウントでログインしてください。</p>
+        <p class="auth-intro" id="auth-intro">投稿を受け取るには、Googleアカウントでログインしてください。</p>
         <button class="oauth-button" id="google-oauth-button" type="button"><span class="google-mark" aria-hidden="true">G</span><span>Googleで続ける</span></button>
         <p class="oauth-hint" id="oauth-hint">初めての方はGoogleでログイン後、確認者ハンドルネームを登録します。</p>
-        <div class="auth-divider" id="auth-divider"><span>メールアドレスで続ける</span></div>
-        <form id="auth-form">
-          <label class="field"><span class="field-label">メールアドレス</span><input id="auth-email" type="email" autocomplete="username" required placeholder="reviewer@example.com"></label>
-          <label class="field"><span class="field-label">パスワード</span><input id="auth-password" type="password" autocomplete="current-password" minlength="12" required placeholder="パスワード"></label>
-          <button class="submit-button" type="submit"><span id="auth-submit-label">ログイン</span><span class="button-arrow">↗</span></button>
-        </form>
-        <p class="auth-switch">アカウントをお持ちでない方は <button type="button" id="show-register">新規登録</button></p>
-        <form id="auth-register-form" hidden>
-          <label class="field"><span class="field-label">ハンドルネーム <b>必須</b><span>投稿者に指定する確認者名</span></span><input id="auth-handle" required maxlength="80" autocomplete="nickname" placeholder="例：kazenone-review"></label>
-          <label class="field"><span class="field-label">メールアドレス <b>必須</b></span><input id="auth-register-email" type="email" required autocomplete="email" placeholder="reviewer@example.com"></label>
-          <label class="field"><span class="field-label">パスワード <b>必須</b><span>12文字以上</span></span><input id="auth-register-password" type="password" minlength="12" required autocomplete="new-password" placeholder="パスワード"></label>
-          <label class="field"><span class="field-label">パスワード（確認）<b>必須</b></span><input id="auth-register-confirm" type="password" minlength="12" required autocomplete="new-password" placeholder="もう一度入力"></label>
-          <button class="submit-button" type="submit"><span>アカウントを作成</span><span class="button-arrow">↗</span></button>
-        </form>
         <form id="reviewer-profile-setup" hidden>
           <label class="field"><span class="field-label">確認者ハンドルネーム <b>必須</b><span>投稿者に指定してもらう名前</span></span><input id="oauth-handle" required maxlength="80" autocomplete="nickname" placeholder="例：kazenone-review"></label>
           <button class="submit-button" type="submit"><span>ハンドルネームを登録</span><span class="button-arrow">↗</span></button>
         </form>
-        <p class="auth-switch" id="register-login-switch" hidden>すでにアカウントをお持ちの方は <button type="button" id="show-login">ログイン</button></p>
-        <div class="register-success" id="register-success" hidden>
-          <p class="eyebrow"><span class="eyebrow-line"></span><span id="register-success-eyebrow">REGISTRATION COMPLETE</span></p>
-          <h3 id="register-success-title">アカウントを作成しました</h3>
-          <p id="register-success-description">投稿者に次のハンドルネームを伝えてください。投稿時に同じ確認者名が指定された字幕が、あなたの確認画面に表示されます。</p>
-          <div class="registered-handle"><span>確認者ハンドルネーム</span><strong id="registered-handle"></strong></div>
-          <button class="submit-button" id="continue-review" type="button"><span>確認画面へ進む</span><span class="button-arrow">↗</span></button>
-          <button class="submit-button" id="register-return-login" type="button" hidden><span>ログイン画面へ戻る</span><span class="button-arrow">↗</span></button>
-        </div>
-        <p class="auth-local-note" id="auth-local-note"><span>ⓘ</span> メールアドレスでの登録・ログインも引き続き利用できます。投稿内容は確認者名に紐づいて保存されます。</p>
+        <p class="auth-switch" id="profile-setup-logout-wrap" hidden><button id="profile-setup-logout" type="button">ログアウトしてGoogleログインをやり直す</button></p>
+        <p class="auth-local-note" id="auth-local-note"><span>ⓘ</span> Googleアカウントで登録・ログインできます。初回ログイン後に確認者ハンドルネームを設定してください。</p>
       </div>
       <div id="review-dashboard" hidden>
       <div class="section-heading">
         <div><p class="eyebrow"><span class="eyebrow-line"></span>INBOX / REVIEW</p><h2>提出物を確認する <span class="reviewer-handle" id="reviewer-handle-heading"></span></h2></div>
         <p class="section-aside">ログイン中の確認者に指定された投稿を表示します。<br><span id="inbox-count">0 件</span></p>
       </div>
-      <div class="review-footer"><span id="signed-in-label"></span><button class="small-action" id="logout-button" type="button">ログアウト</button></div>
+      <div class="review-footer"><span id="signed-in-label"></span><div class="review-account-actions"><button class="small-action danger" id="delete-account-button" type="button">アカウントを削除</button><button class="small-action" id="logout-button" type="button">ログアウト</button></div></div>
       <div class="inbox-toolbar"><div class="filter-tabs"><button class="filter-tab active" data-filter="all">すべて <span id="count-all">0</span></button><button class="filter-tab" data-filter="new">未確認 <span id="count-new">0</span></button><button class="filter-tab" data-filter="checked">確認済み <span id="count-checked">0</span></button></div><span class="inbox-meta">SHARED INBOX <span>↗</span></span></div>
       <div class="submission-list" id="submission-list"></div>
       <div class="empty-state" id="empty-state"><div class="empty-icon">↘</div><h3>提出物はまだありません</h3><p>フォームから字幕が提出されると、ここに表示されます。</p></div>
       <p class="local-notice"><span>ⓘ</span> 確認者名が一致する提出物だけを表示します。</p>
       </div>
+      <dialog class="account-delete-dialog" id="delete-account-dialog" aria-labelledby="delete-account-title">
+        <form method="dialog" id="delete-account-form">
+          <p class="eyebrow"><span class="eyebrow-line"></span>ACCOUNT REMOVAL</p>
+          <h2 id="delete-account-title">確認者アカウントを削除</h2>
+          <p>確認者アカウントとプロフィール、このハンドルネーム宛ての提出物をすべて削除します。ハンドルネームは再登録できます。削除した情報は元に戻せません。</p>
+          <label class="field"><span class="field-label">確認のため、ハンドルネームを入力してください</span><input id="delete-account-handle" required autocomplete="off" placeholder="ログイン中のハンドルネーム"></label>
+          <div class="account-delete-actions"><button class="small-action" id="cancel-delete-account" type="button">キャンセル</button><button class="small-action danger" id="confirm-delete-account" type="submit" disabled>アカウントと提出物を削除</button></div>
+        </form>
+      </dialog>
     </section>
   </main>
   <footer><a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span class="brand-name">字幕<span>ポスト</span></span></a><span>WORDS TRAVEL FURTHER.</span><span class="footer-year">字幕ポストサイト -風の音- © 2026 Barson as a Service</span></footer>
