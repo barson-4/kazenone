@@ -40,8 +40,8 @@
             </div>
             <label class="field"><span class="field-label">メモ <small>任意</small></span><textarea name="note" rows="3" placeholder="訳注や補足があれば記入してください" maxlength="1000"></textarea></label>
 
-            <label class="field subtitle-field"><span class="field-label">字幕テキスト <b>必須</b><span class="format-hint">SRT / VTT などをそのまま貼り付けできます</span></span><textarea name="subtitle" rows="10" maxlength="50000" required placeholder="例：&#10;1&#10;00:00:01,200 --> 00:00:03,400&#10;ここに字幕を入力してください。&#10;&#10;2&#10;00:00:04,000 --> 00:00:06,000&#10;タイムコードと字幕を続けて入力できます。"></textarea><span class="text-size-note">タイムコードがないテキストだけでも提出できます。50,000文字まで。</span></label>
-            <label class="consent"><input type="checkbox" name="consent" required><span class="custom-check"></span><span>字幕が作品の確認・公開準備に使用されることを確認しました。</span></label>
+            <label class="field subtitle-field"><span class="field-label">字幕テキスト <b>必須</b><span class="format-hint">SRT / VTT などをそのまま貼り付けできます</span></span><span class="text-size-note">タイムコードがないテキストだけでも提出できます。50,000文字まで。</span><textarea name="subtitle" rows="10" maxlength="50000" required placeholder="例：&#10;1&#10;00:00:01,200 --> 00:00:03,400&#10;ここに字幕を入力してください。&#10;&#10;2&#10;00:00:04,000 --> 00:00:06,000&#10;タイムコードと字幕を続けて入力できます。"></textarea></label>
+            <label class="consent"><input type="checkbox" name="consent" required><span class="custom-check"></span><span>投稿内容は作品作りの参考で利用する目的でのみ利用されることに同意します</span></label>
             <button class="submit-button" type="submit"><span>字幕を提出する</span><span class="button-arrow">↗</span></button>
             <p class="form-footnote"><span>↳</span> 提出後に内容の確認を行います。確認結果はこのサイトでは通知されません。</p>
           </form>
@@ -57,7 +57,7 @@
       </div>
     </section>
   </main>
-  <footer><a class="brand footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span class="brand-name">字幕<span>ポスト</span></span></a><span>WORDS TRAVEL FURTHER.</span><span class="footer-year">字幕ポストサイト -風の音- © 2026 Barson as a Service</span></footer>
+  <footer><a class="brand footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span class="brand-name">字幕<span>ポスト</span></span></a><span class="footer-year">字幕ポストサイト -風の音- © 2026 Barson as a Service</span></footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
