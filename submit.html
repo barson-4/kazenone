@@ -18,20 +18,20 @@
     <a class="brand" href="index.html" aria-label="字幕ポスト トップ">
       <img class="brand-logo" src="kazenone-logo-title.png" alt="">
     </a>
-    <a class="mode-toggle submit-nav" href="submit.html" aria-current="page"><span>投稿する</span><span class="arrow">↗</span></a>
+    <a class="mode-toggle submit-nav" href="index.html"><span>トップに戻る</span><span class="arrow">↗</span></a>
     <a class="mode-toggle" href="index.html#review" aria-label="受け取る"><span class="mode-icon">▤</span><span>受け取る</span><span class="arrow">↗</span></a>
   </header>
   <main id="top">
 <section class="submit-section" id="submit">
       <div class="section-heading">
-        <div><p class="eyebrow"><span class="eyebrow-line"></span>SUBMISSION</p><h2>字幕を提出する</h2></div>
+        <div><h2>字幕を提出する</h2></div>
         <p class="section-aside">ひとつずつ、大切に受け取ります。<br><span>必要事項と字幕テキストを入力してください。</span></p>
       </div>
 
       <div class="form-layout">
         <div class="form-main">
           <form id="submission-form">
-            <label class="field"><span class="field-label">確認者 <b>必須</b><span class="format-hint">確認者のハンドルネームを入力してください</span></span><input name="reviewer" required placeholder="例：kazenone-review" maxlength="80"></label>
+            <label class="field"><span class="field-label">依頼者 <b>必須</b><span class="format-hint">依頼者から指定されたハンドルネームを入力してください</span></span><input name="reviewer" required placeholder="例：kazenone" maxlength="80"></label>
             <div class="field-row">
               <label class="field"><span class="field-label">作品名 <b>必須</b></span><input name="work" required placeholder="例：海辺の手紙" maxlength="100"></label>
               <label class="field"><span class="field-label">提出者名 <b>必須</b></span><input name="name" required placeholder="表示名・ハンドルネーム" maxlength="80"></label>
@@ -45,7 +45,6 @@
             <label class="field subtitle-field"><span class="field-label">字幕テキスト <b>必須</b><span class="format-hint">SRT / VTT などをそのまま貼り付けできます</span></span><span class="text-size-note">タイムコードがないテキストだけでも提出できます。50,000文字まで。</span><textarea name="subtitle" rows="10" maxlength="50000" required placeholder="例：&#10;1&#10;00:00:01,200 --> 00:00:03,400&#10;ここに字幕を入力してください。&#10;&#10;2&#10;00:00:04,000 --> 00:00:06,000&#10;タイムコードと字幕を続けて入力できます。"></textarea></label>
             <label class="consent"><input type="checkbox" name="consent" required><span class="custom-check"></span><span>投稿内容は作品作りの参考で利用する目的でのみ利用されることに同意します</span></label>
             <button class="submit-button" type="submit"><span>字幕を提出する</span><span class="button-arrow">↗</span></button>
-            <p class="form-footnote"><span>↳</span> 提出後に内容の確認を行います。確認結果はこのサイトでは通知されません。</p>
           </form>
         </div>
         <aside class="form-aside">
@@ -59,7 +58,7 @@
       </div>
     </section>
   </main>
-  <footer><a class="brand footer-brand" href="index.html" aria-label="字幕ポストサイト -風の音- トップ"><img class="brand-logo" src="kazenone-logo-title.png" alt=""></a><span class="footer-year">字幕ポストサイト -風の音- © 2026 Barson as a Service</span></footer>
+  <footer><a class="brand footer-brand" href="index.html" aria-label="字幕ポストサイト -風の音- トップ"><img class="brand-logo" src="kazenone-logo-title.png" alt=""></a><span class="footer-year">字幕ポストサイト -風の音-<br>© 2026 Barson as a Service</span></footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>

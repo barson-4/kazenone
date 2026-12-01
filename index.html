@@ -19,8 +19,8 @@
       <img class="brand-logo" src="kazenone-logo-title.png" alt="">
     </a>
     <a class="mode-toggle submit-nav" href="submit.html"><span>投稿する</span><span class="arrow">↗</span></a>
-    <button class="mode-toggle" id="mode-toggle" type="button" aria-label="受け取る">
-      <span class="mode-icon">▤</span><span id="mode-label">受け取る</span><span class="arrow">↗</span>
+    <button class="mode-toggle" id="mode-toggle" type="button" aria-label="依頼する">
+      <span class="mode-icon">▤</span><span id="mode-label">依頼する</span><span class="arrow">↗</span>
     </button>
   </header>
 
@@ -31,7 +31,7 @@
         <p class="hero-description">できあがった字幕を、ここから届けてください。<br>受け取った字幕はクリエイターに届けます。</p>
         <div class="hero-actions">
           <a class="mode-toggle" href="submit.html"><span>投稿する</span><span class="arrow">↗</span></a>
-          <button class="mode-toggle" id="hero-review-toggle" type="button"><span>受け取る</span><span class="arrow">↗</span></button>
+          <button class="mode-toggle" id="hero-review-toggle" type="button"><span>依頼する</span><span class="arrow">↗</span></button>
         </div>
       </div>
       <div class="hero-art" aria-hidden="true">
@@ -49,41 +49,39 @@
 
     <section class="review-section" id="review" hidden>
       <div class="auth-card" id="review-auth">
-        <p class="eyebrow"><span class="eyebrow-line"></span>REVIEWER ACCESS</p>
-        <h2 id="auth-title">確認者ログイン</h2>
-        <p class="auth-intro" id="auth-intro">投稿を受け取るには、Googleアカウントでログインしてください。</p>
+        <h2 id="auth-title">依頼者ログイン</h2>
+        <p class="auth-intro" id="auth-intro">依頼を確認するには、Googleアカウントでログインしてください。</p>
         <button class="oauth-button" id="google-oauth-button" type="button"><span class="google-mark" aria-hidden="true">G</span><span>Googleで続ける</span></button>
-        <p class="oauth-hint" id="oauth-hint">初めての方はGoogleでログイン後、確認者ハンドルネームを登録します。</p>
+        <p class="oauth-hint" id="oauth-hint">初めての方はGoogleでログイン後、依頼者ハンドルネームを登録します。</p>
         <form id="reviewer-profile-setup" hidden>
-          <label class="field"><span class="field-label">確認者ハンドルネーム <b>必須</b><span>投稿者に指定してもらう名前</span></span><input id="oauth-handle" required maxlength="80" autocomplete="nickname" placeholder="例：kazenone-review"></label>
+          <label class="field"><span class="field-label">依頼者ハンドルネーム <b>必須</b><span>投稿者に伝える名前</span></span><input id="oauth-handle" required maxlength="80" autocomplete="nickname" placeholder="例：kazenone"></label>
           <button class="submit-button" type="submit"><span>ハンドルネームを登録</span><span class="button-arrow">↗</span></button>
         </form>
         <p class="auth-switch" id="profile-setup-logout-wrap" hidden><button id="profile-setup-logout" type="button">ログアウトしてGoogleログインをやり直す</button></p>
-        <p class="auth-local-note" id="auth-local-note"><span>ⓘ</span> Googleアカウントで登録・ログインできます。初回ログイン後に確認者ハンドルネームを設定してください。</p>
       </div>
       <div id="review-dashboard" hidden>
       <div class="section-heading">
-        <div><p class="eyebrow"><span class="eyebrow-line"></span>INBOX / REVIEW</p><h2>提出物を確認する <span class="reviewer-handle" id="reviewer-handle-heading"></span></h2></div>
-        <p class="section-aside">ログイン中の確認者に指定された投稿を表示します。<br><span id="inbox-count">0 件</span></p>
+        <div><p class="eyebrow"><span class="eyebrow-line"></span>INBOX / REVIEW</p><h2>提出物を確認する</h2></div>
+        <p class="section-aside">依頼者宛ての投稿を表示します。<br><span id="inbox-count">0 件</span></p>
       </div>
       <div class="review-footer"><span id="signed-in-label"></span><div class="review-account-actions"><button class="small-action danger" id="delete-account-button" type="button">アカウントを削除</button><button class="small-action" id="logout-button" type="button">ログアウト</button></div></div>
       <div class="inbox-toolbar"><div class="filter-tabs"><button class="filter-tab active" data-filter="all">すべて <span id="count-all">0</span></button><button class="filter-tab" data-filter="new">未確認 <span id="count-new">0</span></button><button class="filter-tab" data-filter="checked">確認済み <span id="count-checked">0</span></button></div><span class="inbox-meta">SHARED INBOX <span>↗</span></span></div>
       <div class="submission-list" id="submission-list"></div>
       <div class="empty-state" id="empty-state"><div class="empty-icon">↘</div><h3>提出物はまだありません</h3><p>フォームから字幕が提出されると、ここに表示されます。</p></div>
-      <p class="local-notice"><span>ⓘ</span> 確認者名が一致する提出物だけを表示します。</p>
+      <p class="local-notice"><span>ⓘ</span> ハンドルネームが一致する投稿だけを表示します。</p>
       </div>
       <dialog class="account-delete-dialog" id="delete-account-dialog" aria-labelledby="delete-account-title">
         <form method="dialog" id="delete-account-form">
           <p class="eyebrow"><span class="eyebrow-line"></span>ACCOUNT REMOVAL</p>
-          <h2 id="delete-account-title">確認者アカウントを削除</h2>
-          <p>確認者アカウントとプロフィール、このハンドルネーム宛ての提出物をすべて削除します。ハンドルネームは再登録できます。削除した情報は元に戻せません。</p>
+          <h2 id="delete-account-title">依頼者アカウントを削除</h2>
+          <p>依頼者アカウントとプロフィール、このハンドルネーム宛ての投稿をすべて削除します。ハンドルネームは再登録できます。削除した情報は元に戻せません。</p>
           <label class="field"><span class="field-label">確認のため、ハンドルネームを入力してください</span><input id="delete-account-handle" required autocomplete="off" placeholder="ログイン中のハンドルネーム"></label>
           <div class="account-delete-actions"><button class="small-action" id="cancel-delete-account" type="button">キャンセル</button><button class="small-action danger" id="confirm-delete-account" type="submit" disabled>アカウントと提出物を削除</button></div>
         </form>
       </dialog>
     </section>
   </main>
-  <footer><a class="brand footer-brand" href="#top" aria-label="字幕ポストサイト -風の音- トップ"><img class="brand-logo" src="kazenone-logo-title.png" alt=""></a><span class="footer-year">字幕ポストサイト -風の音- © 2026 Barson as a Service</span></footer>
+  <footer><a class="brand footer-brand" href="#top" aria-label="字幕ポストサイト -風の音- トップ"><img class="brand-logo" src="kazenone-logo-title.png" alt=""></a><span class="footer-year">字幕ポストサイト -風の音-<br>© 2026 Barson as a Service</span></footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>

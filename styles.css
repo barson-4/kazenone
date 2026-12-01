@@ -58,6 +58,12 @@
 @media(max-width:760px){.mode-toggle{font-size:9px;padding:8px 7px;gap:4px}}
 @media(max-width:360px){.brand-name{font-size:13px}.mode-toggle{font-size:8px;padding:8px 6px}}
 
+.footer-year{text-align:center}
+footer{position:relative}
+footer>.footer-year{position:absolute;left:calc(50% + 14px);transform:translateX(-50%);text-align:left;white-space:nowrap}
+@media(max-width:760px){.footer-brand .brand-logo{width:92px;height:31px}}
+@media(max-width:360px){.footer-brand .brand-logo{width:68px;height:23px}}
+
 .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.hero-actions .mode-toggle{margin-left:0}.hero-actions .mode-toggle:first-child{background:var(--green);color:#fff;border-color:var(--green)}.hero-actions .mode-toggle:first-child .arrow{color:#fff}
 
 .topbar .submit-nav{background:var(--green);color:#fff;border-color:var(--green)}.topbar .submit-nav .arrow{color:#fff}

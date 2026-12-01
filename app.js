@@ -42,13 +42,12 @@
     document.querySelector('#review-dashboard').hidden = true;
     document.querySelector('#review-auth').hidden = false;
     document.querySelector('#auth-intro').hidden = false;
-    document.querySelector('#auth-title').textContent = '確認者ログイン';
-    document.querySelector('#auth-intro').textContent = '投稿を受け取るには、Googleアカウントでログインしてください。';
+    document.querySelector('#auth-title').textContent = '依頼者ログイン';
+    document.querySelector('#auth-intro').textContent = '依頼を確認するには、Googleアカウントでログインしてください。';
     document.querySelector('#reviewer-profile-setup').hidden = true;
     document.querySelector('#profile-setup-logout-wrap').hidden = true;
     document.querySelector('#google-oauth-button').hidden = false;
     document.querySelector('#oauth-hint').hidden = false;
-    document.querySelector('#auth-local-note').hidden = false;
   }
 
   async function fetchReviewerProfile(userId) {
@@ -66,22 +65,20 @@
     authenticatedReviewer = null;
     document.querySelector('#review-dashboard').hidden = true;
     document.querySelector('#review-auth').hidden = false;
-    document.querySelector('#auth-title').textContent = '確認者名を登録';
-    document.querySelector('#auth-intro').textContent = `Googleアカウント（${user.email || ''}）でログインしました。投稿者に伝える確認者ハンドルネームを設定してください。`;
+    document.querySelector('#auth-title').textContent = '依頼者名を登録';
+    document.querySelector('#auth-intro').textContent = `Googleアカウント（${user.email || ''}）でログインしました。投稿者に伝える依頼者ハンドルネームを設定してください。`;
     document.querySelector('#auth-intro').hidden = false;
     document.querySelector('#reviewer-profile-setup').hidden = false;
     document.querySelector('#profile-setup-logout-wrap').hidden = false;
     document.querySelector('#google-oauth-button').hidden = true;
     document.querySelector('#oauth-hint').hidden = true;
-    document.querySelector('#auth-local-note').hidden = true;
   }
 
   async function showReviewerInbox(profile, user) {
     authenticatedReviewer = profile;
     document.querySelector('#review-auth').hidden = true;
     document.querySelector('#review-dashboard').hidden = false;
-    document.querySelector('#signed-in-label').textContent = `確認者：${profile.handle}（${user.email || ''}）`;
-    document.querySelector('#reviewer-handle-heading').textContent = `（${profile.handle}）`;
+    document.querySelector('#signed-in-label').textContent = `依頼者：${profile.handle}（${user.email || ''}）`;
     await render();
   }
 
@@ -101,7 +98,7 @@
       await showReviewerInbox(profile, data.session.user);
       return true;
     } catch (profileError) {
-      showToast(profileError.message || '確認者情報を読み込めませんでした。');
+      showToast(profileError.message || '依頼者情報を読み込めませんでした。');
       return false;
     }
   }
@@ -132,7 +129,7 @@
       <article class="submission-card" data-id="${escapeHtml(item.id)}">
         <div>
           <div class="card-top"><span class="card-title">${escapeHtml(item.work)}</span><span class="status-badge ${item.checked ? 'checked' : ''}">${item.checked ? '確認済み' : '未確認'}</span></div>
-          <div class="card-meta"><span>確認者 <b>${escapeHtml(item.reviewer_handle)}</b></span><span>提出者 <b>${escapeHtml(item.submitter_name)}</b></span><span>言語 <b>${escapeHtml(item.language)}</b></span><span>提出日時 <b>${escapeHtml(formatDate(item.created_at))}</b></span>${item.contact ? `<span>連絡先 <b>${escapeHtml(item.contact)}</b></span>` : ''}</div>
+          <div class="card-meta"><span>依頼者 <b>${escapeHtml(item.reviewer_handle)}</b></span><span>提出者 <b>${escapeHtml(item.submitter_name)}</b></span><span>言語 <b>${escapeHtml(item.language)}</b></span><span>提出日時 <b>${escapeHtml(formatDate(item.created_at))}</b></span>${item.contact ? `<span>連絡先 <b>${escapeHtml(item.contact)}</b></span>` : ''}</div>
           ${item.note ? `<p class="card-note">${escapeHtml(item.note)}</p>` : ''}
         </div>
         <details class="subtitle-preview"><summary>字幕テキストを表示</summary><pre>${escapeHtml(item.subtitle || '（字幕テキストなし）')}</pre></details>
@@ -144,8 +141,8 @@
   async function setMode(review) {
     heroSection.hidden = review;
     reviewSection.hidden = !review;
-    document.querySelector('#mode-label').textContent = review ? 'トップへ戻る' : '受け取る';
-    modeToggle.setAttribute('aria-label', review ? 'トップへ戻る' : '受け取る');
+    document.querySelector('#mode-label').textContent = review ? 'トップへ戻る' : '依頼する';
+    modeToggle.setAttribute('aria-label', review ? 'トップへ戻る' : '依頼する');
     if (review && !authenticatedReviewer) {
       const restored = await restoreReviewerSession();
       if (!restored) setAuthView();
@@ -189,7 +186,7 @@
   document.querySelector('#reviewer-profile-setup').addEventListener('submit', async event => {
     event.preventDefault();
     const handle = document.querySelector('#oauth-handle').value.trim();
-    if (!pendingProfileUser || !handle) return showToast('確認者ハンドルネームを入力してください。');
+    if (!pendingProfileUser || !handle) return showToast('依頼者ハンドルネームを入力してください。');
     const button = event.currentTarget.querySelector('.submit-button');
     button.disabled = true;
     try {
@@ -198,7 +195,7 @@
         .select('user_id, handle').single();
       if (error) throw error;
       await showReviewerInbox(data, pendingProfileUser);
-      showToast('確認者ハンドルネームを登録しました。');
+      showToast('依頼者ハンドルネームを登録しました。');
     } catch (error) {
       if (error.code === '23505') showToast('このハンドルネームはすでに使われています。別の名前をお試しください。');
       else if (error.code === '23503') showToast('古いログイン状態が残っています。下のボタンからログアウトし、Googleでログインし直してください。');
@@ -263,7 +260,7 @@
       deleteAccountDialog.close();
       setMode(false);
       setAuthView();
-      showToast('確認者アカウントと宛先の提出物を削除しました。ハンドルネームは再利用できます。');
+      showToast('依頼者アカウントと宛先の投稿を削除しました。ハンドルネームは再利用できます。');
     } catch (error) {
       showToast(error.message || 'アカウントを削除できませんでした。時間をおいて再度お試しください。');
       confirmDeleteAccountButton.disabled = false;
