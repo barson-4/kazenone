@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4ee">
+  <title>字幕ポスト — 字幕を届ける、受け取る</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="字幕ポスト トップ">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="brand-name">字幕<span>ポスト</span></span>
+    </a>
+    <div class="top-note"><span class="online-dot"></span>有志字幕の提出窓口</div>
+    <button class="mode-toggle" id="mode-toggle" type="button" aria-label="確認画面へ切り替え">
+      <span class="mode-icon">▤</span><span id="mode-label">確認する方はこちら</span><span class="arrow">↗</span>
+    </button>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-line"></span>SUBTITLE DROPBOX <span class="eyebrow-num">NO. 01</span></p>
+        <h1>あなたの言葉で、<br><em>作品に字幕を。</em></h1>
+        <p class="hero-description">できあがった字幕を、ここから届けてください。<br>受け取った字幕は担当者が確認します。</p>
+        <a class="scroll-link" href="#submit"><span class="scroll-dot"></span>提出フォームへ <span>↓</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-caption cap-one">風の音が聞こえる？</div>
+        <div class="art-caption cap-two">まだ知らない場所へ。</div>
+        <div class="art-stamp">S<br><small>01</small></div>
+        <div class="art-caption cap-three"><span>♪</span> 00:12:08,400</div>
+        <div class="art-cross">+</div>
+        <div class="art-side-label">WORDS TRAVEL</div>
+      </div>
+      <div class="hero-index"><span>01</span><span class="index-rule"></span><span>02</span></div>
+    </section>
+
+    <section class="submit-section" id="submit">
+      <div class="section-heading">
+        <div><p class="eyebrow"><span class="eyebrow-line"></span>SUBMISSION</p><h2>字幕を提出する</h2></div>
+        <p class="section-aside">ひとつずつ、大切に受け取ります。<br><span>必要事項と字幕テキストを入力してください。</span></p>
+      </div>
+
+      <div class="form-layout">
+        <div class="form-main">
+          <form id="submission-form">
+            <div class="field-row">
+              <label class="field"><span class="field-label">作品名 <b>必須</b></span><input name="work" required placeholder="例：海辺の手紙" maxlength="100"></label>
+              <label class="field"><span class="field-label">提出者名 <b>必須</b></span><input name="name" required placeholder="表示名・ハンドルネーム" maxlength="80"></label>
+            </div>
+            <div class="field-row">
+              <label class="field"><span class="field-label">言語 <b>必須</b></span><span class="select-wrap"><select name="language" required><option value="" disabled selected>字幕の言語を選択</option><option>日本語</option><option>English</option><option>中文（繁體）</option><option>中文（简体）</option><option>한국어</option><option>その他</option></select></span></label>
+              <label class="field"><span class="field-label">連絡先 <small>任意</small></span><input name="contact" type="email" placeholder="確認事項がある場合に使用します" maxlength="160"></label>
+            </div>
+            <label class="field"><span class="field-label">メモ <small>任意</small></span><textarea name="note" rows="3" placeholder="訳注や補足があれば記入してください" maxlength="1000"></textarea></label>
+
+            <label class="field subtitle-field"><span class="field-label">字幕テキスト <b>必須</b><span class="format-hint">SRT / VTT などをそのまま貼り付けできます</span></span><textarea name="subtitle" rows="10" maxlength="50000" required placeholder="例：&#10;1&#10;00:00:01,200 --> 00:00:03,400&#10;ここに字幕を入力してください。&#10;&#10;2&#10;00:00:04,000 --> 00:00:06,000&#10;タイムコードと字幕を続けて入力できます。"></textarea><span class="text-size-note">タイムコードがないテキストだけでも提出できます。50,000文字まで。</span></label>
+            <label class="consent"><input type="checkbox" name="consent" required><span class="custom-check"></span><span>字幕が作品の確認・公開準備に使用されることを確認しました。</span></label>
+            <button class="submit-button" type="submit"><span>字幕を提出する</span><span class="button-arrow">↗</span></button>
+            <p class="form-footnote"><span>↳</span> 提出後に内容の確認を行います。確認結果はこのサイトでは通知されません。</p>
+          </form>
+        </div>
+        <aside class="form-aside">
+          <div class="aside-number">01 <span>— 03</span></div>
+          <h3>提出前に<br>ご確認ください。</h3>
+          <ol class="check-list"><li><span>01</span>対象の作品名を記入</li><li><span>02</span>字幕テキストを貼り付け</li><li><span>03</span>提出ボタンで送信</li></ol>
+          <div class="aside-rule"></div>
+          <p class="privacy-note">提出内容は字幕の確認にのみ使用します。連絡先は任意です。</p>
+          <div class="aside-decoration">字幕は、<br>ひとりから<br>ひとへ。</div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="review-section" id="review" hidden>
+      <div class="auth-card" id="review-auth">
+        <p class="eyebrow"><span class="eyebrow-line"></span>REVIEWER ACCESS</p>
+        <h2 id="auth-title">確認者ログイン</h2>
+        <p class="auth-intro" id="auth-intro">提出物を確認するには、確認者アカウントでログインしてください。</p>
+        <form id="auth-form">
+          <label class="field"><span class="field-label">メールアドレス</span><input id="auth-email" type="email" autocomplete="username" required placeholder="reviewer@example.com"></label>
+          <label class="field"><span class="field-label">パスワード <span id="password-hint">（12文字以上）</span></span><input id="auth-password" type="password" autocomplete="current-password" minlength="12" required placeholder="パスワード"></label>
+          <label class="field" id="password-confirm-field" hidden><span class="field-label">パスワード（確認）</span><input id="auth-password-confirm" type="password" autocomplete="new-password" minlength="12" placeholder="もう一度入力"></label>
+          <button class="submit-button" type="submit"><span id="auth-submit-label">ログイン</span><span class="button-arrow">↗</span></button>
+        </form>
+        <p class="auth-local-note"><span>ⓘ</span> ローカル試作の認証情報と提出データは、このブラウザー内に保存されます。公開サイトではサーバー認証が必要です。</p>
+      </div>
+      <div id="review-dashboard" hidden>
+      <div class="section-heading">
+        <div><p class="eyebrow"><span class="eyebrow-line"></span>INBOX / REVIEW</p><h2>提出物を確認する</h2></div>
+        <p class="section-aside">この端末で受け付けた提出物を表示します。<br><span id="inbox-count">0 件</span></p>
+      </div>
+      <div class="inbox-toolbar"><div class="filter-tabs"><button class="filter-tab active" data-filter="all">すべて <span id="count-all">0</span></button><button class="filter-tab" data-filter="new">未確認 <span id="count-new">0</span></button><button class="filter-tab" data-filter="checked">確認済み <span id="count-checked">0</span></button></div><span class="inbox-meta">LOCAL INBOX <span>↗</span></span></div>
+      <div class="submission-list" id="submission-list"></div>
+      <div class="empty-state" id="empty-state"><div class="empty-icon">↘</div><h3>提出物はまだありません</h3><p>フォームから字幕が提出されると、ここに表示されます。</p></div>
+      <p class="local-notice"><span>ⓘ</span> このデモの提出データは、このブラウザー内にだけ保存されます。</p>
+      <div class="review-footer"><span id="signed-in-label"></span><button class="small-action" id="logout-button" type="button">ログアウト</button></div>
+      </div>
+    </section>
+  </main>
+  <footer><a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span class="brand-name">字幕<span>ポスト</span></span></a><span>WORDS TRAVEL FURTHER.</span><span class="footer-year">SUBTITLE DROPBOX&nbsp; © 2025</span></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
