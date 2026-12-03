@@ -3,14 +3,14 @@
 create table if not exists public.reviewer_profiles (
   user_id uuid primary key references auth.users (id) on delete cascade,
   handle text not null check (char_length(btrim(handle)) between 1 and 80),
-  handle_key text generated always as (lower(btrim(handle))) stored unique,
+  handle_exact_key text generated always as (btrim(handle)) stored unique,
   created_at timestamptz not null default now()
 );
 
 create table if not exists public.submissions (
   id uuid primary key default gen_random_uuid(),
   reviewer_handle text not null check (char_length(btrim(reviewer_handle)) between 1 and 80),
-  reviewer_handle_key text generated always as (lower(btrim(reviewer_handle))) stored,
+  reviewer_handle_exact_key text generated always as (btrim(reviewer_handle)) stored,
   work text not null check (char_length(btrim(work)) between 1 and 100),
   submitter_name text not null check (char_length(btrim(submitter_name)) between 1 and 80),
   language text not null check (char_length(btrim(language)) between 1 and 80),
@@ -21,8 +21,8 @@ create table if not exists public.submissions (
   created_at timestamptz not null default now()
 );
 
-create index if not exists submissions_reviewer_handle_key_idx
-  on public.submissions (reviewer_handle_key);
+create index if not exists submissions_reviewer_handle_exact_key_idx
+  on public.submissions (reviewer_handle_exact_key);
 create index if not exists submissions_created_at_idx
   on public.submissions (created_at desc);
 
@@ -32,7 +32,6 @@ language plpgsql
 set search_path = ''
 as $$
 begin
-  new.handle := lower(new.handle);
   if new.handle ~ '[[:space:]]' then
     raise exception using errcode = 'P0001', message = 'REVIEWER_HANDLE_INVALID';
   end if;
@@ -58,11 +57,10 @@ begin
       errcode = 'P0001',
       message = 'REVIEWER_HANDLE_INVALID';
   end if;
-  new.reviewer_handle := lower(new.reviewer_handle);
   if not exists (
     select 1
     from public.reviewer_profiles as profile
-    where profile.handle_key = new.reviewer_handle
+    where profile.handle_exact_key = new.reviewer_handle
   ) then
     raise exception using
       errcode = 'P0001',
@@ -112,7 +110,7 @@ create policy "Reviewers can read submissions addressed to them"
     select 1
     from public.reviewer_profiles profile
     where profile.user_id = (select auth.uid())
-      and profile.handle_key = submissions.reviewer_handle_key
+      and profile.handle_exact_key = submissions.reviewer_handle_exact_key
   ));
 
 drop policy if exists "Reviewers can mark their own submissions checked" on public.submissions;
@@ -122,13 +120,13 @@ create policy "Reviewers can mark their own submissions checked"
     select 1
     from public.reviewer_profiles profile
     where profile.user_id = (select auth.uid())
-      and profile.handle_key = submissions.reviewer_handle_key
+      and profile.handle_exact_key = submissions.reviewer_handle_exact_key
   ))
   with check (exists (
     select 1
     from public.reviewer_profiles profile
     where profile.user_id = (select auth.uid())
-      and profile.handle_key = submissions.reviewer_handle_key
+      and profile.handle_exact_key = submissions.reviewer_handle_exact_key
   ));
 
 drop policy if exists "Reviewers can delete their own submissions" on public.submissions;
@@ -138,7 +136,7 @@ create policy "Reviewers can delete their own submissions"
     select 1
     from public.reviewer_profiles profile
     where profile.user_id = (select auth.uid())
-      and profile.handle_key = submissions.reviewer_handle_key
+      and profile.handle_exact_key = submissions.reviewer_handle_exact_key
   ));
 
 create or replace function public.create_reviewer_profile()
@@ -179,13 +177,13 @@ as $$
 declare
   reviewer_key text;
 begin
-  select profile.handle_key into reviewer_key
+  select profile.handle_exact_key into reviewer_key
   from public.reviewer_profiles as profile
   where profile.user_id = old.id;
 
   if reviewer_key is not null then
     delete from public.submissions
-    where reviewer_handle_key = reviewer_key;
+    where reviewer_handle_exact_key = reviewer_key;
   end if;
   return old;
 end;

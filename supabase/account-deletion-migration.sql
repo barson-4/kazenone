@@ -1,4 +1,6 @@
 -- Run once in Supabase Dashboard > SQL Editor to update account deletion behavior.
+-- Run registered-reviewer-required-migration.sql and
+-- case-sensitive-reviewer-handles-migration.sql first.
 -- Existing accounts stay in place. Submissions for previously retired handles are removed,
 -- then those handles are released for registration again.
 
@@ -7,7 +9,7 @@ begin
   if to_regclass('public.retired_reviewer_handles') is not null then
     execute $query$
       delete from public.submissions
-      where reviewer_handle_key in (
+      where reviewer_handle_exact_key in (
         select handle_key from public.retired_reviewer_handles
       )
     $query$;
@@ -30,13 +32,13 @@ as $$
 declare
   reviewer_key text;
 begin
-  select profile.handle_key into reviewer_key
+  select profile.handle_exact_key into reviewer_key
   from public.reviewer_profiles as profile
   where profile.user_id = old.id;
 
   if reviewer_key is not null then
     delete from public.submissions
-    where reviewer_handle_key = reviewer_key;
+    where reviewer_handle_exact_key = reviewer_key;
   end if;
   return old;
 end;
