@@ -185,8 +185,9 @@
 
   document.querySelector('#reviewer-profile-setup').addEventListener('submit', async event => {
     event.preventDefault();
-    const handle = document.querySelector('#oauth-handle').value.trim();
+    const handle = document.querySelector('#oauth-handle').value.trim().toLowerCase();
     if (!pendingProfileUser || !handle) return showToast('依頼者ハンドルネームを入力してください。');
+    if (/\s/u.test(document.querySelector('#oauth-handle').value)) return showToast('依頼者ハンドルネームに空白は使えません。小文字で入力してください。');
     const button = event.currentTarget.querySelector('.submit-button');
     button.disabled = true;
     try {
