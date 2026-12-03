@@ -19,3 +19,14 @@
 
 1. 「受け取る」からGoogleでログインします。初回のみ、確認者ハンドルネームを登録します。
 2. 登録したハンドルネームを投稿者へ伝えます。
+
+## 使用している第三者ソフトウェア・フォント
+
+このサイトは次の外部ソフトウェアおよびフォントを使用しています。各項目はそれぞれのライセンスと著作権表示に従います。
+
+| 名称 | 著作権表示 | ライセンス | 配信元・ライセンス情報 |
+| --- | --- | --- | --- |
+| `@supabase/supabase-js` | Copyright (c) 2020 Supabase | MIT License | [ライセンス](https://github.com/supabase/supabase-js/blob/master/LICENSE)・[jsDelivr CDN](https://www.jsdelivr.com/package/npm/@supabase/supabase-js) |
+| DM Sans | Copyright 2014 The DM Sans Project Authors | SIL Open Font License 1.1 | [Google Fonts](https://fonts.google.com/specimen/DM+Sans)・[ライセンス](https://github.com/google/fonts/blob/main/ofl/dmsans/OFL.txt) |
+| DM Mono | Copyright 2020 The DM Mono Project Authors | SIL Open Font License 1.1 | [Google Fonts](https://fonts.google.com/specimen/DM+Mono)・[ライセンス](https://github.com/google/fonts/blob/main/ofl/dmmono/OFL.txt) |
+| Noto Sans JP | Copyright 2014-2021 Adobe（Reserved Font Name: `Source`） | SIL Open Font License 1.1 | [Google Fonts](https://fonts.google.com/noto/specimen/Noto+Sans+JP)・[ライセンス](https://github.com/google/fonts/blob/main/ofl/notosansjp/OFL.txt) |
